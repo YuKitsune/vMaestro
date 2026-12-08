@@ -14,7 +14,7 @@ public class OpenInsertFlightWindowRequestHandler(
     WindowManager windowManager,
     ISessionManager sessionManager,
     IMediator mediator,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
     : IRequestHandler<OpenInsertFlightWindowRequest>
 {
     public async Task Handle(OpenInsertFlightWindowRequest request, CancellationToken cancellationToken)
@@ -38,7 +38,7 @@ public class OpenInsertFlightWindowRequestHandler(
                     sessionDto,
                     windowHandle,
                     mediator,
-                    errorReporter);
+                    errorWindow);
 
                 return new InsertFlightView(viewModel);
             });

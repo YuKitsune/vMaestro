@@ -18,7 +18,7 @@ public class OpenTerminalConfigurationWindowRequestHandler(
     ISessionManager sessionManager,
     IMediator mediator,
     IClock clock,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
     : IRequestHandler<OpenTerminalConfigurationRequest>
 {
     public async Task Handle(OpenTerminalConfigurationRequest request, CancellationToken cancellationToken)
@@ -64,7 +64,7 @@ public class OpenTerminalConfigurationWindowRequestHandler(
                     mediator,
                     windowHandle,
                     clock,
-                    errorReporter);
+                    errorWindow);
 
                 return new TerminalConfigurationView(viewModel);
             });

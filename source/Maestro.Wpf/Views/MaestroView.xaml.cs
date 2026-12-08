@@ -1265,7 +1265,7 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
                     // Create new flight label
                     var flightLabelViewModel = new FlightLabelViewModel(
                         Ioc.Default.GetRequiredService<IMediator>(),
-                        Ioc.Default.GetRequiredService<IErrorReporter>(),
+                        Ioc.Default.GetRequiredService<IErrorWindow>(),
                         ViewModel,
                         labelConfiguration.GlobalColours,
                         flight,

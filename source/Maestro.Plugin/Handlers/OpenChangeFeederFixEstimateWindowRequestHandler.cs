@@ -7,7 +7,7 @@ using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
-public class OpenChangeFeederFixEstimateWindowRequestHandler(WindowManager windowManager, IMediator mediator, IErrorReporter errorReporter)
+public class OpenChangeFeederFixEstimateWindowRequestHandler(WindowManager windowManager, IMediator mediator, IErrorWindow errorWindow)
     : IRequestHandler<OpenChangeFeederFixEstimateWindowRequest>
 {
     public Task Handle(OpenChangeFeederFixEstimateWindowRequest request, CancellationToken cancellationToken)
@@ -24,7 +24,7 @@ public class OpenChangeFeederFixEstimateWindowRequestHandler(WindowManager windo
                     request.OriginalFeederFixEstimate,
                     windowHandle,
                     mediator,
-                    errorReporter);
+                    errorWindow);
 
                 return new ChangeFeederFixEstimateView(viewModel);
             });

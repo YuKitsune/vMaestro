@@ -14,7 +14,7 @@ public class OpenDesequencedWindowRequestHandler(
     WindowManager windowManager,
     ISessionManager sessionManager,
     IMediator mediator,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
     : IRequestHandler<OpenDesequencedWindowRequest, OpenDesequencedWindowResponse>
 {
     public async Task<OpenDesequencedWindowResponse> Handle(OpenDesequencedWindowRequest request, CancellationToken cancellationToken)
@@ -34,7 +34,7 @@ public class OpenDesequencedWindowRequestHandler(
                 new DesequencedViewModel(
                     mediator,
                     windowHandle,
-                    errorReporter,
+                    errorWindow,
                     request.AirportIdentifier,
                     sessionDto)));
 

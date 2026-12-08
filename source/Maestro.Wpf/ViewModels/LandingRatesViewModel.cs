@@ -17,7 +17,7 @@ public partial class LandingRatesViewModel : ObservableObject
     readonly IClock _clock;
     readonly IMediator _mediator;
     readonly IWindowHandle _windowHandle;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly AirportConfiguration _airportConfiguration;
     readonly WindDto _surfaceWind;
 
@@ -42,13 +42,13 @@ public partial class LandingRatesViewModel : ObservableObject
         IMediator mediator,
         IWindowHandle windowHandle,
         IClock clock,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         _airportIdentifier = airportIdentifier;
         _mediator = mediator;
         _windowHandle = windowHandle;
         _clock = clock;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _airportConfiguration = airportConfiguration;
         _surfaceWind = surfaceWind;
 
@@ -104,7 +104,7 @@ public partial class LandingRatesViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError( ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -118,7 +118,7 @@ public partial class LandingRatesViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

@@ -19,7 +19,7 @@ public partial class PendingDeparturesViewModel : ObservableObject
     readonly string[] _departureAirportIdentifiers;
     readonly IWindowHandle _windowHandle;
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     bool _isUpdatingFromSelection = false;
 
@@ -52,13 +52,13 @@ public partial class PendingDeparturesViewModel : ObservableObject
         IWindowHandle windowHandle,
         IMediator mediator,
         IClock clock,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         _airportIdentifier = airportIdentifier;
         _departureAirportIdentifiers = departureAirportIdentifiers;
         _windowHandle = windowHandle;
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         TakeoffTime = clock.UtcNow().AddMinutes(5).Rounded();
         ApplySession(session);
@@ -135,7 +135,7 @@ public partial class PendingDeparturesViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

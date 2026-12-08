@@ -15,7 +15,7 @@ public class MaestroSessionCreatedNotificationHandler(
     LabelsConfiguration labelsConfiguration,
     WindowManager windowManager,
     IMediator mediator,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     ILogger logger)
     : INotificationHandler<MaestroSessionCreatedNotification>
 {
@@ -44,7 +44,7 @@ public class MaestroSessionCreatedNotificationHandler(
                     }
                     catch (Exception ex)
                     {
-                        errorReporter.ReportError(ex);
+                        errorWindow.Show(ex.Message);
                     }
                 };
 
@@ -55,7 +55,7 @@ public class MaestroSessionCreatedNotificationHandler(
                         runwayModes,
                         airportConfiguration.Views,
                         mediator,
-                        errorReporter,
+                        errorWindow,
                         labelsConfiguration,
                         airportConfiguration),
                     logger);

@@ -14,7 +14,7 @@ public class OpenConnectionWindowRequestHandler(
     WindowManager windowManager,
     ServerConfiguration serverConfiguration,
     IMediator mediator,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
     : IRequestHandler<OpenConnectionWindowRequest>
 {
     public Task Handle(OpenConnectionWindowRequest request, CancellationToken cancellationToken)
@@ -23,7 +23,7 @@ public class OpenConnectionWindowRequestHandler(
         windowManager.OpenOrFocus(
             WindowKeys.Connection(request.AirportIdentifier),
             "Setup",
-            windowHandle => new ConnectionView(new ConnectionViewModel(request.AirportIdentifier, serverConfiguration, connectionManager.CurrentServerUrl, environment, isConnected, isReady, mediator, windowHandle, errorReporter)));
+            windowHandle => new ConnectionView(new ConnectionViewModel(request.AirportIdentifier, serverConfiguration, connectionManager.CurrentServerUrl, environment, isConnected, isReady, mediator, windowHandle, errorWindow)));
 
         return Task.CompletedTask;
     }

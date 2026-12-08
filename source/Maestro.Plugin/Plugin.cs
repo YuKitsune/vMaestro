@@ -123,7 +123,7 @@ public class Plugin : IPlugin
                 .AddSingleton<IPerformanceLookup>(new YamlPerformanceLookup(pluginConfiguration.AircraftPerformance, logger))
                 .AddSingleton(logger)
                 .AddLogging(builder => builder.AddSerilog(logger))
-                .AddErrorReporter(Name)
+                .AddErrorWindow(Name)
                 .AddWindowManager()
                 .AddWorkQueue()
                 .BuildServiceProvider());

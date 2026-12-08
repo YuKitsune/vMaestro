@@ -7,7 +7,7 @@ using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
-public class ConfirmationRequestHandler(IGuiInvoker guiInvoker, IErrorReporter errorReporter) : IRequestHandler<ConfirmationRequest, ConfirmationResponse>
+public class ConfirmationRequestHandler(IGuiInvoker guiInvoker, IErrorWindow errorWindow) : IRequestHandler<ConfirmationRequest, ConfirmationResponse>
 {
     public Task<ConfirmationResponse> Handle(ConfirmationRequest request, CancellationToken cancellationToken)
     {
@@ -32,7 +32,7 @@ public class ConfirmationRequestHandler(IGuiInvoker guiInvoker, IErrorReporter e
 
                 var dialogView = new DialogView(dialogViewModel);
 
-                dialogForm = new VatSysForm(request.Title, _ => dialogView, errorReporter, sizeToContent: true);
+                dialogForm = new VatSysForm(request.Title, _ => dialogView, errorWindow, sizeToContent: true);
 
                 // Handle form closing via X button as cancel
                 dialogForm.FormClosing += (sender, e) =>

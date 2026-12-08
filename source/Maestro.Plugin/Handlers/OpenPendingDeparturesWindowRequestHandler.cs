@@ -18,7 +18,7 @@ public class OpenPendingDeparturesWindowRequestHandler(
     IAirportConfigurationProvider airportConfigurationProvider,
     IMediator mediator,
     IClock clock,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
     : IRequestHandler<OpenPendingDeparturesWindowRequest>
 {
     public async Task Handle(OpenPendingDeparturesWindowRequest request, CancellationToken cancellationToken)
@@ -48,7 +48,7 @@ public class OpenPendingDeparturesWindowRequestHandler(
                     windowHandle,
                     mediator,
                     clock,
-                    errorReporter);
+                    errorWindow);
 
                 return new PendingDeparturesView(viewModel);
             });

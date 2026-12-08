@@ -11,7 +11,7 @@ public partial class SlotViewModel : ObservableObject
 {
     readonly IMediator _mediator;
     readonly IWindowHandle _windowHandle;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     readonly string _airportIdentifier;
     readonly Guid? _slotId;
@@ -32,7 +32,7 @@ public partial class SlotViewModel : ObservableObject
         string[] runwayIdentifiers,
         IMediator mediator,
         IWindowHandle windowHandle,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         _airportIdentifier = airportIdentifier;
         _slotId = slotId;
@@ -42,7 +42,7 @@ public partial class SlotViewModel : ObservableObject
 
         _mediator = mediator;
         _windowHandle = windowHandle;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
     }
 
     [RelayCommand]
@@ -67,7 +67,7 @@ public partial class SlotViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -87,7 +87,7 @@ public partial class SlotViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

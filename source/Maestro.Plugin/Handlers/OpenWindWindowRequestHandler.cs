@@ -8,7 +8,7 @@ using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
-public class OpenWindWindowRequestHandler(WindowManager windowManager, IMediator mediator, IErrorReporter errorReporter)
+public class OpenWindWindowRequestHandler(WindowManager windowManager, IMediator mediator, IErrorWindow errorWindow)
     : IRequestHandler<OpenWindWindowRequest>
 {
     public Task Handle(OpenWindWindowRequest request, CancellationToken cancellationToken)
@@ -27,7 +27,7 @@ public class OpenWindWindowRequestHandler(WindowManager windowManager, IMediator
                         request.UpperWindAltitude,
                         mediator,
                         windowHandle,
-                        errorReporter);
+                        errorWindow);
 
                     return new WindView(viewModel);
                 });

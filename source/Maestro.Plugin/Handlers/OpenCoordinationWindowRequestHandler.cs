@@ -12,7 +12,7 @@ namespace Maestro.Plugin.Handlers;
 public class OpenCoordinationWindowRequestHandler(
     WindowManager windowManager,
     IMediator mediator,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     IMaestroConnectionManager connectionManager,
     IAirportConfigurationProvider airportConfigurationProvider)
     : IRequestHandler<OpenCoordinationWindowRequest>
@@ -37,7 +37,7 @@ public class OpenCoordinationWindowRequestHandler(
                     request.Callsign,
                     windowHandle,
                     mediator,
-                    errorReporter,
+                    errorWindow,
                     request.Callsign is not null
                         ? airportConfiguration.FlightCoordinationMessages.Select(s => RenderMessageTemplate(s, request.Callsign)).ToArray()
                         : airportConfiguration.GlobalCoordinationMessages,

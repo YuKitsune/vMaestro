@@ -18,7 +18,7 @@ public class OpenLandingRatesWindowRequestHandler(
     ISessionManager sessionManager,
     IMediator mediator,
     IClock clock,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
     : IRequestHandler<OpenLandingRatesRequest>
 {
     public async Task Handle(OpenLandingRatesRequest request, CancellationToken cancellationToken)
@@ -49,7 +49,7 @@ public class OpenLandingRatesWindowRequestHandler(
                     mediator,
                     windowHandle,
                     clock,
-                    errorReporter);
+                    errorWindow);
 
                 return new LandingRatesView(viewModel);
             });

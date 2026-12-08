@@ -16,7 +16,7 @@ public partial class InsertFlightViewModel : ObservableObject
 {
     readonly IWindowHandle _windowHandle;
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     readonly string _airportIdentifier;
     readonly IInsertFlightOptions _options;
@@ -49,13 +49,13 @@ public partial class InsertFlightViewModel : ObservableObject
         SessionDto session,
         IWindowHandle windowHandle,
         IMediator mediator,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         _airportIdentifier = airportIdentifier;
         _options = options;
         _windowHandle = windowHandle;
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         ApplySession(session);
 
@@ -152,7 +152,7 @@ public partial class InsertFlightViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

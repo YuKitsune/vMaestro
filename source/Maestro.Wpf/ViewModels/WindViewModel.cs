@@ -11,7 +11,7 @@ public partial class WindViewModel : ObservableObject
 {
     readonly IMediator _mediator;
     readonly IWindowHandle _windowHandle;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     readonly string _airportIdentifier;
 
@@ -37,7 +37,7 @@ public partial class WindViewModel : ObservableObject
         int upperWindAltitude,
         IMediator mediator,
         IWindowHandle windowHandle,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         _airportIdentifier = airportIdentifier;
         SurfaceWindDirection = surfaceWind.Direction;
@@ -48,7 +48,7 @@ public partial class WindViewModel : ObservableObject
 
         _mediator = mediator;
         _windowHandle = windowHandle;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
     }
 
     [RelayCommand]
@@ -68,7 +68,7 @@ public partial class WindViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
