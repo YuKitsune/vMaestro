@@ -4,8 +4,9 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Maestro.Contracts.Flights;
 using Maestro.Contracts.Sessions;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 
@@ -13,7 +14,7 @@ public partial class DesequencedViewModel : ObservableObject
 {
     readonly IMediator _mediator;
     readonly IWindowHandle _windowHandle;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     [ObservableProperty]
     List<string> _callsigns = [];
@@ -21,12 +22,12 @@ public partial class DesequencedViewModel : ObservableObject
     public DesequencedViewModel(
         IMediator mediator,
         IWindowHandle windowHandle,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         string airportIdentifier,
         SessionDto session)
     {
         AirportIdentifier = airportIdentifier;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _mediator = mediator;
         _windowHandle = windowHandle;
 
@@ -67,7 +68,7 @@ public partial class DesequencedViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -91,7 +92,7 @@ public partial class DesequencedViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

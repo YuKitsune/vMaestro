@@ -8,15 +8,15 @@ using Maestro.Contracts.Shared;
 using Maestro.Contracts.Slots;
 using Maestro.Core.Configuration;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
 
 namespace Maestro.Wpf.ViewModels;
 
 public partial class MaestroViewModel : ObservableObject
 {
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly LabelsConfiguration? _labelsConfiguration;
 
     [ObservableProperty]
@@ -236,14 +236,14 @@ public partial class MaestroViewModel : ObservableObject
         RunwayModeViewModel[] runwayModes,
         ViewConfiguration[] views,
         IMediator mediator,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         LabelsConfiguration? labelsConfiguration,
         AirportConfiguration airportConfiguration)
     {
         AirportConfiguration = airportConfiguration;
 
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _labelsConfiguration = labelsConfiguration;
 
         AirportIdentifier = airportIdentifier;
@@ -357,7 +357,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -378,7 +378,7 @@ public partial class MaestroViewModel : ObservableObject
         catch (Exception ex)
         {
             IsConfirmationDialogOpen = false;
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -391,7 +391,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -404,7 +404,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -424,7 +424,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -445,7 +445,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -460,7 +460,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -483,7 +483,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -496,7 +496,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -515,7 +515,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -528,7 +528,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -541,7 +541,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -554,7 +554,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -572,7 +572,7 @@ public partial class MaestroViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

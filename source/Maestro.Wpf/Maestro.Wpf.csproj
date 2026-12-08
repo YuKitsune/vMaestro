@@ -14,11 +14,24 @@
 	  <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
 	  <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
 	  <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+	  <PackageReference Include="vatSysToolbox" Version="0.3.0" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <ProjectReference Include="..\Maestro.Contracts\Maestro.Contracts.csproj" />
 	  <ProjectReference Include="..\Maestro.Core\Maestro.Core.csproj" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<VatSysPath Condition="'$(VatSysPath)' == ''">$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Sawbe\vatSys@Path)</VatSysPath>
+	</PropertyGroup>
+
+	<!-- The toolbox gets the colours and the fonts from vatSys -->
+	<ItemGroup>
+		<Reference Include="vatSys">
+			<HintPath>$(VatSysPath)\bin\vatSys.exe</HintPath>
+			<Private>False</Private>
+		</Reference>
 	</ItemGroup>
 
 </Project>

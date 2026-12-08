@@ -1,14 +1,14 @@
 ﻿<UserControl x:Class="Maestro.Wpf.Views.TerminalConfigurationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Maestro.Wpf.Controls"
+             xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:local="clr-namespace:Maestro.Wpf"
-             xmlns:controls="clr-namespace:Maestro.Wpf.Controls"
              xmlns:viewModels="clr-namespace:Maestro.Wpf.ViewModels"
              xmlns:converters="clr-namespace:Maestro.Wpf.Converters"
              mc:Ignorable="d"
-             Background="{x:Static local:Theme.BackgroundColor}"
+             Background="{toolbox:VatSysColour WindowBackground}"
              d:DataContext="{d:DesignInstance Type=viewModels:TerminalConfigurationViewModel}"
              MinWidth="440"
              Padding="8">
@@ -45,7 +45,7 @@
 
         <TextBlock Text="Runway Acceptance Rates:"/>
         <Border Padding="0,2,0,0" />
-        <controls:BeveledBorder BorderThickness="{x:Static local:Theme.BeveledBorderThickness}" BevelType="Sunken">
+        <Border Style="{StaticResource SunkenBorderStyle}">
             <Border Padding="2">
                 <ItemsControl ItemsSource="{Binding Path=RunwayConfigurationItems}" Margin="2">
                     <ItemsControl.ItemsPanel>
@@ -82,15 +82,14 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </Border>
-        </controls:BeveledBorder>
+        </Border>
 
         <Border Padding="2" />
 
         <TextBlock Text="Apply:" />
         <Border Padding="0,2,0,0" />
-        <controls:BeveledBorder
-            BorderThickness="{x:Static local:Theme.BeveledBorderThickness}"
-            BevelType="Sunken">
+        <Border
+            Style="{StaticResource SunkenBorderStyle}">
             <Border Padding="2">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -115,7 +114,7 @@
                     <controls:TimeControl Grid.Row="1" Grid.Column="1" Time="{Binding FirstLandingTime}"/>
                 </Grid>
             </Border>
-        </controls:BeveledBorder>
+        </Border>
 
         <Border Padding="2" />
 

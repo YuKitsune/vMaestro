@@ -1,15 +1,15 @@
 ﻿<UserControl x:Class="Maestro.Wpf.Views.InformationView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Maestro.Wpf.Controls"
+        xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:local="clr-namespace:Maestro.Wpf"
         xmlns:converters="clr-namespace:Maestro.Wpf.Converters"
-        xmlns:controls="clr-namespace:Maestro.Wpf.Controls"
         xmlns:viewModels="clr-namespace:Maestro.Wpf.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewModels:FlightInformationViewModel}"
-        Background="{x:Static local:Theme.BackgroundColor}"
+        Background="{toolbox:VatSysColour WindowBackground}"
         MinWidth="640"
         Height="Auto"
         Padding="8">
@@ -29,7 +29,7 @@
     </UserControl.Resources>
 
     <controls:GridWithBorder
-        BorderBrush="{x:Static local:Theme.GenericTextColor}"
+        BorderBrush="{toolbox:VatSysColour GenericText}"
         BorderThickness="1.5">
 
         <controls:GridWithBorder.ColumnDefinitions>

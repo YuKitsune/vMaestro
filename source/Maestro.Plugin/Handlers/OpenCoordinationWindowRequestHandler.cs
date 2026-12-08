@@ -1,18 +1,18 @@
 using Maestro.Core.Configuration;
 using Maestro.Core.Connectivity;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
 public class OpenCoordinationWindowRequestHandler(
     WindowManager windowManager,
     IMediator mediator,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     IMaestroConnectionManager connectionManager,
     IAirportConfigurationProvider airportConfigurationProvider)
     : IRequestHandler<OpenCoordinationWindowRequest>
@@ -27,7 +27,7 @@ public class OpenCoordinationWindowRequestHandler(
             peers = connection!.Peers.Select(p => p.Callsign).ToArray();
         }
 
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Coordination(request.AirportIdentifier),
             "Coordination",
             windowHandle =>
@@ -37,7 +37,7 @@ public class OpenCoordinationWindowRequestHandler(
                     request.Callsign,
                     windowHandle,
                     mediator,
-                    errorReporter,
+                    errorWindow,
                     request.Callsign is not null
                         ? airportConfiguration.FlightCoordinationMessages.Select(s => RenderMessageTemplate(s, request.Callsign)).ToArray()
                         : airportConfiguration.GlobalCoordinationMessages,

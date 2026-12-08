@@ -1,8 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Maestro.Contracts.Flights;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 
@@ -10,7 +11,7 @@ public partial class ChangeFeederFixEstimateViewModel : ObservableObject
 {
     readonly IWindowHandle _windowHandle;
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     readonly string _airportIdentifier;
 
@@ -33,7 +34,7 @@ public partial class ChangeFeederFixEstimateViewModel : ObservableObject
         DateTimeOffset originalFeederFixEstimate,
         IWindowHandle windowHandle,
         IMediator mediator,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         _airportIdentifier = airportIdentifier;
         _callsign = callsign;
@@ -43,7 +44,7 @@ public partial class ChangeFeederFixEstimateViewModel : ObservableObject
 
         _windowHandle = windowHandle;
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
     }
 
     [RelayCommand]
@@ -58,7 +59,7 @@ public partial class ChangeFeederFixEstimateViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

@@ -3,12 +3,12 @@ using Maestro.Core.Configuration;
 using Maestro.Core.Extensions;
 using Maestro.Core.Infrastructure;
 using Maestro.Core.Sessions;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -18,7 +18,7 @@ public class OpenPendingDeparturesWindowRequestHandler(
     IAirportConfigurationProvider airportConfigurationProvider,
     IMediator mediator,
     IClock clock,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
     : IRequestHandler<OpenPendingDeparturesWindowRequest>
 {
     public async Task Handle(OpenPendingDeparturesWindowRequest request, CancellationToken cancellationToken)
@@ -36,7 +36,7 @@ public class OpenPendingDeparturesWindowRequestHandler(
             .Select(d => d.Identifier)
             .ToArray();
 
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.InsertDeparture(request.AirportIdentifier),
             "Insert a Flight",
             windowHandle =>
@@ -48,7 +48,7 @@ public class OpenPendingDeparturesWindowRequestHandler(
                     windowHandle,
                     mediator,
                     clock,
-                    errorReporter);
+                    errorWindow);
 
                 return new PendingDeparturesView(viewModel);
             });

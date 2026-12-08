@@ -2,8 +2,9 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Maestro.Contracts.Coordination;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 
@@ -13,7 +14,7 @@ public partial class CoordinationViewModel : ObservableObject
 
     readonly IWindowHandle _windowHandle;
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly string _airportIdentifier;
     readonly string? _flightCallsign;
 
@@ -40,7 +41,7 @@ public partial class CoordinationViewModel : ObservableObject
         string? flightCallsign,
         IWindowHandle windowHandle,
         IMediator mediator,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         string[] messageTemplates,
         string[] peers)
     {
@@ -48,7 +49,7 @@ public partial class CoordinationViewModel : ObservableObject
         _flightCallsign = flightCallsign;
         _windowHandle = windowHandle;
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         Messages = new ObservableCollection<string>(messageTemplates);
         Destinations = [AllPeers, ..peers.Distinct()]; // BUG: We somehow end up with duplicate peers.
 
@@ -80,7 +81,7 @@ public partial class CoordinationViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

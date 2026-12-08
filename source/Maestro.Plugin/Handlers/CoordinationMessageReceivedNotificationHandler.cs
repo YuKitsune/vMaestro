@@ -1,9 +1,9 @@
 using Maestro.Contracts.Coordination;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
 using Serilog;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -12,7 +12,7 @@ public class CoordinationMessageReceivedNotificationHandler(WindowManager window
 {
     public Task Handle(CoordinationMessageReceivedNotification notification, CancellationToken cancellationToken)
     {
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Information2(notification.AirportIdentifier),
             "Information",
             windowHandle =>

@@ -4,8 +4,9 @@ using CommunityToolkit.Mvvm.Messaging;
 using Maestro.Core.Configuration;
 using Maestro.Core.Connectivity.Contracts;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 
@@ -13,7 +14,7 @@ public partial class ConnectionViewModel : ObservableObject
 {
     readonly IMediator _mediator;
     readonly IWindowHandle _windowHandle;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
 
     readonly string _airportIdentifier;
     readonly Uri _defaultServerUrl;
@@ -50,7 +51,7 @@ public partial class ConnectionViewModel : ObservableObject
         bool isReady,
         IMediator mediator,
         IWindowHandle windowHandle,
-        IErrorReporter errorReporter)
+        IErrorWindow errorWindow)
     {
         _airportIdentifier = airportIdentifier;
         _defaultServerUrl = serverConfiguration.Uri;
@@ -62,7 +63,7 @@ public partial class ConnectionViewModel : ObservableObject
 
         _mediator = mediator;
         _windowHandle = windowHandle;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         WeakReferenceMessenger.Default.Register<ConnectionStatusChangedNotification>(this, (r, m) =>
         {
@@ -94,7 +95,7 @@ public partial class ConnectionViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
