@@ -2,7 +2,6 @@ using System.ComponentModel.Composition;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Forms;
-using System.Windows.Media;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Messaging;
 using Maestro.Contracts.Flights;
@@ -55,7 +54,6 @@ public class Plugin : IPlugin
 
             var configuration = ConfigureConfiguration();
             ConfigureServices(configuration);
-            ConfigureTheme();
             AddToolbarItems(configuration);
 
             _mediator = Ioc.Default.GetRequiredService<IMediator>();
@@ -99,18 +97,6 @@ public class Plugin : IPlugin
         var selectedTrack = MMI.SelectedTrack;
         var callsign = selectedTrack?.GetFDR()?.Callsign;
         WeakReferenceMessenger.Default.Send(new VatsysTrackSelectedNotification(callsign));
-    }
-
-    void ConfigureTheme()
-    {
-        Theme.BackgroundColor = new SolidColorBrush(Colours.GetColour(Colours.Identities.WindowBackground).ToWindowsColor());
-        Theme.GenericTextColor = new SolidColorBrush(Colours.GetColour(Colours.Identities.GenericText).ToWindowsColor());
-        Theme.InteractiveTextColor = new SolidColorBrush(Colours.GetColour(Colours.Identities.InteractiveText).ToWindowsColor());
-        Theme.NonInteractiveTextColor = new SolidColorBrush(Colours.GetColour(Colours.Identities.NonInteractiveText).ToWindowsColor());
-        Theme.SelectedButtonColor = new SolidColorBrush(Colours.GetColour(Colours.Identities.WindowButtonSelected).ToWindowsColor());
-        Theme.FontFamily = new FontFamily(MMI.eurofont_xsml.FontFamily.Name);
-        Theme.FontSize = MMI.eurofont_xsml.Size;
-        Theme.FontWeight = MMI.eurofont_xsml.Bold ? FontWeights.Bold : FontWeights.Regular;
     }
 
     void ConfigureServices(PluginConfiguration pluginConfiguration)

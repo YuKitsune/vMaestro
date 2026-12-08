@@ -3,8 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:local="clr-namespace:Maestro.Wpf"
-             xmlns:converters="clr-namespace:Maestro.Wpf.Converters"
              DataContext="{Binding RelativeSource={RelativeSource Self}}"
              mc:Ignorable="d"
              d:DesignHeight="8" d:DesignWidth="8">
@@ -13,9 +11,6 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Maestro.Wpf;component/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-
-            <converters:DirectionToRotationAngleConverter x:Key="DirectionToRotationAngleConverter" />
-
         </ResourceDictionary>
     </UserControl.Resources>
 
