@@ -1,9 +1,9 @@
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -12,7 +12,7 @@ public class OpenSlotWindowRequestHandler(WindowManager windowManager, IMediator
 {
     public Task Handle(OpenSlotWindowRequest request, CancellationToken cancellationToken)
     {
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Slot(request.AirportIdentifier),
             "Insert Slot",
             windowHandle =>

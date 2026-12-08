@@ -3,12 +3,12 @@ using Maestro.Core.Configuration;
 using Maestro.Core.Extensions;
 using Maestro.Core.Infrastructure;
 using Maestro.Core.Sessions;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -37,7 +37,7 @@ public class OpenTerminalConfigurationWindowRequestHandler(
             .Select(r => new RunwayModeViewModel(r, airportConfiguration.DefaultOffModeSeparationSeconds))
             .ToArray();
 
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.TerminalConfiguration(request.AirportIdentifier),
             "TMA Configuration",
             windowHandle =>

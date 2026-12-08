@@ -8,20 +8,20 @@ using Maestro.Contracts.Flights;
 using Maestro.Contracts.Shared;
 using Maestro.Core;
 using Maestro.Core.Configuration;
-using Maestro.Core.Infrastructure;
 using Maestro.Core.Integration;
 using Maestro.Core.Model;
 using Maestro.Core.Sessions;
 using Maestro.Core.Sessions.Contracts;
 using Maestro.Plugin.Configuration;
 using Maestro.Plugin.Handlers;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
+using vatSysToolbox;
+using vatSysToolbox.BackgroundWork;
+using vatSysToolbox.Windows;
 using vatsys;
 using vatsys.Plugin;
 
@@ -121,11 +121,11 @@ public class Plugin : IPlugin
                 })
                 .AddSingleton<IFixLookup, VatsysFixLookup>()
                 .AddSingleton<IPerformanceLookup>(new YamlPerformanceLookup(pluginConfiguration.AircraftPerformance, logger))
-                .AddSingleton(new GuiInvoker(MMI.InvokeOnGUI))
                 .AddSingleton(logger)
-                .AddSingleton<IErrorReporter>(x => new ErrorReporter(Name, logger, x.GetRequiredService<IClock>()))
-                .AddSingleton<WindowManager>()
-                .AddSingleton<WorkQueue>()
+                .AddLogging(builder => builder.AddSerilog(logger))
+                .AddErrorReporter(Name)
+                .AddWindowManager()
+                .AddWorkQueue()
                 .BuildServiceProvider());
     }
 
@@ -178,20 +178,16 @@ public class Plugin : IPlugin
     void OpenOrFocusWindowFor(string airportIdentifier)
     {
         var windowManager = Ioc.Default.GetRequiredService<WindowManager>();
-        if (windowManager.TryGetWindow(WindowKeys.Maestro(airportIdentifier), out var windowHandle))
-        {
-            windowHandle!.Focus();
-        }
-        else
-        {
-            TryEnqueue(async () =>
-            {
-                if (_mediator is null)
-                    return;
+        if (windowManager.Focus(WindowKeys.Maestro(airportIdentifier)))
+            return;
 
-                await _mediator.Send(new CreateMaestroSessionRequest(airportIdentifier), CancellationToken.None);
-            });
-        }
+        TryEnqueue(async () =>
+        {
+            if (_mediator is null)
+                return;
+
+            await _mediator.Send(new CreateMaestroSessionRequest(airportIdentifier), CancellationToken.None);
+        });
     }
 
     void NetworkOnConnected(object sender, EventArgs e)
@@ -254,7 +250,7 @@ public class Plugin : IPlugin
 
         // Fire and forget - don't block the event handler waiting for the task to complete
         _logger?.Information("Wind check stopping");
-        await _windCheckTask.Stop(CancellationToken.None);
+        await _windCheckTask.Stop();
     }
 
     async Task WindCheckWorker(CancellationToken cancellationToken)
@@ -394,6 +390,6 @@ public class Plugin : IPlugin
 
     void TryEnqueue(Func<Task> func)
     {
-        _workQueue?.Enqueue(func);
+        _workQueue?.Enqueue(_ => func());
     }
 }

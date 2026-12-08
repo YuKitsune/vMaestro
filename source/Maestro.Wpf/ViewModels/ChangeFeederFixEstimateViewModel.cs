@@ -1,8 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Maestro.Contracts.Flights;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 

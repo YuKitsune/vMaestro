@@ -4,8 +4,9 @@ using CommunityToolkit.Mvvm.Messaging;
 using Maestro.Core.Configuration;
 using Maestro.Core.Connectivity.Contracts;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 

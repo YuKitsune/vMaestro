@@ -5,8 +5,9 @@ using Maestro.Contracts.Runway;
 using Maestro.Contracts.Sessions;
 using Maestro.Core.Configuration;
 using Maestro.Core.Infrastructure;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 

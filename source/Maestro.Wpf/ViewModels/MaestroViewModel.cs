@@ -8,8 +8,8 @@ using Maestro.Contracts.Shared;
 using Maestro.Contracts.Slots;
 using Maestro.Core.Configuration;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using MediatR;
+using vatSysToolbox;
 
 namespace Maestro.Wpf.ViewModels;
 

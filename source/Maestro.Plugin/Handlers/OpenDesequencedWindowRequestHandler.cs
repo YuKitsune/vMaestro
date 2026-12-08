@@ -1,12 +1,12 @@
 ﻿using Maestro.Contracts.Sessions;
 using Maestro.Core.Extensions;
 using Maestro.Core.Sessions;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -27,7 +27,7 @@ public class OpenDesequencedWindowRequestHandler(
             sessionDto = session.Snapshot();
         }
 
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Desequenced(request.AirportIdentifier),
             "De-sequenced",
             windowHandle => new DesequencedView(

@@ -9,10 +9,10 @@ using Maestro.Contracts.Flights;
 using Maestro.Contracts.Shared;
 using Maestro.Core.Configuration;
 using Maestro.Wpf.Controls;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using MediatR;
 using Serilog;
+using vatSysToolbox;
 using vatSysToolbox.Controls;
 using Point = System.Windows.Point;
 

@@ -1,11 +1,11 @@
 using Maestro.Core.Configuration;
 using Maestro.Core.Connectivity;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -27,7 +27,7 @@ public class OpenCoordinationWindowRequestHandler(
             peers = connection!.Peers.Select(p => p.Callsign).ToArray();
         }
 
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Coordination(request.AirportIdentifier),
             "Coordination",
             windowHandle =>

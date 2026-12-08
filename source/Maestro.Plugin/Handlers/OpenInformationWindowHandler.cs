@@ -1,9 +1,9 @@
-﻿using Maestro.Plugin.Infrastructure;
-using Maestro.Wpf;
+﻿using Maestro.Wpf;
 using Maestro.Wpf.Contracts;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -13,7 +13,7 @@ public class OpenInformationWindowHandler(WindowManager windowManager)
 {
     public Task<OpenInformationWindowResponse> Handle(OpenInformationWindowRequest request, CancellationToken cancellationToken)
     {
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Information(request.Flight.Callsign),
             request.Flight.Callsign,
             _ => new InformationView(new FlightInformationViewModel(request.Flight)));

@@ -1,11 +1,11 @@
 using Maestro.Core.Configuration;
 using Maestro.Core.Connectivity;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -20,7 +20,7 @@ public class OpenConnectionWindowRequestHandler(
     public Task Handle(OpenConnectionWindowRequest request, CancellationToken cancellationToken)
     {
         var (environment, isConnected, isReady) = GetConnectionStatus(request.AirportIdentifier);
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Connection(request.AirportIdentifier),
             "Setup",
             windowHandle => new ConnectionView(new ConnectionViewModel(request.AirportIdentifier, serverConfiguration, connectionManager.CurrentServerUrl, environment, isConnected, isReady, mediator, windowHandle, errorReporter)));

@@ -1,10 +1,10 @@
 using System.Diagnostics;
-using Maestro.Plugin.Infrastructure;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
@@ -15,7 +15,7 @@ public class OpenWindWindowRequestHandler(WindowManager windowManager, IMediator
     {
         try
         {
-            windowManager.FocusOrCreateWindow(
+            windowManager.OpenOrFocus(
                 WindowKeys.Wind(request.AirportIdentifier),
                 "Wind Configuration",
                 windowHandle =>
