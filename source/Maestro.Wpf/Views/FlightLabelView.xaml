@@ -39,10 +39,11 @@
     <Border>
         <Grid>
 
-            <Border BorderThickness="{x:Static extensionsControls:Bevel.BorderThickness}">
+            <Border>
                 <Border Background="Transparent"/>
                 <Border.Style>
                     <Style TargetType="{x:Type Border}">
+                        <Setter Property="BorderThickness" Value="{x:Static extensionsControls:Bevel.BorderThickness}"/>
                         <Setter Property="Visibility" Value="Hidden"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type views:FlightLabelView}}}" Value="True">
@@ -53,10 +54,15 @@
                                 <Setter Property="Visibility" Value="Visible"/>
                                 <Setter Property="extensionsControls:Bevel.BorderType" Value="Raised"/>
                             </DataTrigger>
-                            <!-- The sunken border below is inside this border -->
+                            <!--
+                                Selected for a swap: a raised border around a sunken border, as for the reference time.
+                                A frame is twice as thick. The border goes into the label, thus the label does not
+                                change size.
+                            -->
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                 <Setter Property="Visibility" Value="Visible"/>
-                                <Setter Property="extensionsControls:Bevel.BorderType" Value="Raised"/>
+                                <Setter Property="BorderThickness" Value="4"/>
+                                <Setter Property="extensionsControls:Bevel.BorderType" Value="Frame"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsOpen, ElementName=ContextMenu}" Value="True">
                                 <Setter Property="Visibility" Value="Visible"/>
@@ -65,26 +71,6 @@
                             <DataTrigger Binding="{Binding IsDragging, RelativeSource={RelativeSource AncestorType={x:Type views:FlightLabelView}}}" Value="True">
                                 <Setter Property="Visibility" Value="Visible"/>
                                 <Setter Property="extensionsControls:Bevel.BorderType" Value="Sunken"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
-            </Border>
-
-            <!--
-                When the flight is selected for a swap, a sunken border is inside the raised border, as for the reference
-                time
-            -->
-            <Border
-                Margin="{x:Static extensionsControls:Bevel.BorderThickness}"
-                BorderThickness="{x:Static extensionsControls:Bevel.BorderThickness}"
-                extensionsControls:Bevel.BorderType="Sunken">
-                <Border.Style>
-                    <Style TargetType="{x:Type Border}">
-                        <Setter Property="Visibility" Value="Hidden"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                <Setter Property="Visibility" Value="Visible"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>

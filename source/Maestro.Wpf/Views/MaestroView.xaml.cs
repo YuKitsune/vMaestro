@@ -498,19 +498,13 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
                 : VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
         };
 
-        var innerBorder = new Border
-        {
-            Child = refTimeText
-        };
-        innerBorder.SetResourceReference(StyleProperty, "SunkenBorderStyle");
-
         var border = new Border
         {
             Width = refBoxWidth,
             Height = 32,
-            Child = innerBorder
+            Child = refTimeText
         };
-        border.SetResourceReference(StyleProperty, "RaisedBorderStyle");
+        border.SetResourceReference(StyleProperty, "FrameBorderStyle");
 
         // Position at top when Direction is Up, bottom when Direction is Down
         if (direction == TimelineDirection.Up)
