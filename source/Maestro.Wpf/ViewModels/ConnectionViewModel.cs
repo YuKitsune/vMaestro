@@ -5,8 +5,8 @@ using Maestro.Core.Configuration;
 using Maestro.Core.Connectivity.Contracts;
 using Maestro.Wpf.Contracts;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 

@@ -3,7 +3,7 @@ using Maestro.Wpf.Contracts;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Windows;
 
 namespace Maestro.Plugin.Handlers;
 

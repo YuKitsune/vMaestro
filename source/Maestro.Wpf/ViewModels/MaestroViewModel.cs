@@ -9,7 +9,7 @@ using Maestro.Contracts.Slots;
 using Maestro.Core.Configuration;
 using Maestro.Wpf.Contracts;
 using MediatR;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace Maestro.Wpf.ViewModels;
 

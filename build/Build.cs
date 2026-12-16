@@ -1,9 +1,8 @@
 using System;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
-using System.Net.Http;
 using System.Runtime.Versioning;
+using System.Threading.Tasks;
 using JetBrains.Annotations;
 using Fallout.Common;
 using Fallout.Common.CI.GitHubActions;
@@ -16,6 +15,7 @@ using Fallout.Common.Tools.GitHub;
 using Fallout.Common.Tools.ILRepack;
 using Octokit;
 using Serilog;
+using VatSysExtensions.Fallout;
 
 [GitHubActions(
     "build",
@@ -46,8 +46,14 @@ class Build : FalloutBuild
     [Parameter("Configuration to build - Default is 'Debug' for local development, 'Release' will be used in CI")]
     readonly Configuration Configuration = IsLocalBuild ? Configuration.Debug : Configuration.Release;
 
-    [Parameter("The name of the vatSys profile where the plugin should be (un)installed")]
-    string ProfileName { get; }
+    [Parameter("The name of the vatSys profile to install the extension to. If empty, the extension is installed for all the profiles (usually in Program Files).")]
+    readonly string ProfileName;
+
+    [Parameter("Install the plugin build, in place of the extension build")]
+    readonly bool InstallAsPlugin;
+
+    [Parameter("Path to vatSys.exe. If empty, the build downloads vatSys.")]
+    readonly AbsolutePath VatSysExePath;
 
     [Parameter("The GitHub token to use when creating releases")]
     [Secret]
@@ -72,9 +78,11 @@ class Build : FalloutBuild
     AbsolutePath ContractTestsProjectPath => RootDirectory / "source" / "Maestro.Contracts.Tests" / "Maestro.Contracts.Tests.csproj";
     AbsolutePath ServerTestsProjectPath => RootDirectory / "source" / "Maestro.Server.Tests" / "Maestro.Server.Tests.csproj";
 
-    // Plugin paths
+    // Plugin paths. The project builds as a vatSys extension, and as a normal vatSys plugin.
     AbsolutePath PluginProjectPath => RootDirectory / "source" / "Maestro.Plugin" / "Maestro.Plugin.csproj";
+    AbsolutePath ExtensionBuildOutputDirectory => TemporaryDirectory / "build-extension";
     AbsolutePath PluginBuildOutputDirectory => TemporaryDirectory / "build-plugin";
+    AbsolutePath ExtensionPackageDirectory => TemporaryDirectory / "package-extension";
     AbsolutePath PluginZipPath => TemporaryDirectory / $"Maestro.Plugin.{GetSemanticVersion()}.zip";
     AbsolutePath PluginPackageDirectory => TemporaryDirectory / "package-plugin";
 
@@ -93,12 +101,6 @@ class Build : FalloutBuild
     AbsolutePath ToolsBuildOutputDirectory => TemporaryDirectory / "build-tools";
     AbsolutePath ToolsPackageDirectory(string rid) => TemporaryDirectory / "package-tools" / rid;
     AbsolutePath ToolsZipPath(string rid) => TemporaryDirectory / $"Maestro.Tools.{GetSemanticVersion()}.{rid}.zip";
-
-    // vatSys paths
-    [Parameter("Path to the vatSys installation")]
-    AbsolutePath VatSysPath { get; }
-    AbsolutePath VatSysSetupDirectory => TemporaryDirectory / "vatsys-setup";
-    AbsolutePath VatSysExePath => VatSysPath ?? VatSysSetupDirectory / "bin" / "vatSys.exe";
 
     public Target CheckVersion => _ => _
         .Description("Prints the semantic version that will be assigned to the binaries.")
@@ -120,77 +122,24 @@ class Build : FalloutBuild
             Log.Information("{Version} pushed", tagName);
         });
 
-    Target DownloadVatSys => _ => _
-        .Description("Downloads and extracts the vatSys executable so the plugin can be built in a headless environment (i.e. a CI system)")
-        .Unlisted()
-        .OnlyWhenStatic(() => VatSysPath == null && !VatSysExePath.FileExists())
+    Target CompilePlugin => _ => _
+        .Description("Compiles the extension and the plugin")
         .Executes(async () =>
         {
-            var vatSysSetupUrl = "https://vatsys.sawbe.com/downloads/vatSysSetup.zip";
-            var zipPath = TemporaryDirectory / "vatSysSetup.zip";
-            var msiPath = TemporaryDirectory / "vatSysSetup.msi";
-
-            Log.Information("Downloading vatSys from {Url}", vatSysSetupUrl);
-            using var httpClient = new HttpClient();
-            var response = await httpClient.GetAsync(vatSysSetupUrl);
-            response.EnsureSuccessStatusCode();
-            await using var fileStream = File.Create(zipPath);
-            await response.Content.CopyToAsync(fileStream);
-            fileStream.Close();
-
-            Log.Information("Extracting vatSysSetup.zip");
-            ZipFile.ExtractToDirectory(zipPath, TemporaryDirectory, overwriteFiles: true);
-
-            Log.Information("Extracting vatSysSetup.msi");
-            VatSysSetupDirectory.CreateOrCleanDirectory();
-
-            // Use msiexec to extract the MSI contents
-            var msiExtractProcess = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = "msiexec",
-                Arguments = $"/a \"{msiPath}\" /qn TARGETDIR=\"{VatSysSetupDirectory}\"",
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            });
-
-            if (msiExtractProcess != null)
-            {
-                await msiExtractProcess.WaitForExitAsync();
-                if (msiExtractProcess.ExitCode != 0)
-                {
-                    var error = await msiExtractProcess.StandardError.ReadToEndAsync();
-                    throw new Exception($"Failed to extract MSI: {error}");
-                }
-            }
-
-            if (!VatSysExePath.FileExists())
-                throw new Exception($"vatSys.exe not found at {VatSysExePath}");
-
-            Log.Information("vatSys.exe extracted to {Path}", VatSysExePath);
-        });
-
-    Target CompilePlugin => _ => _
-        .Description("Compiles the plugin")
-        .DependsOn(DownloadVatSys)
-        .Executes(() =>
-        {
             var version = GetSemanticVersion();
+            var vatSysExePath = await GetVatSysExePath();
             Log.Information(
-                "Building version {Version} with configuration {Configuration} to {OutputDirectory}",
+                "Building version {Version} with configuration {Configuration}",
                 version,
-                Configuration,
-                PluginBuildOutputDirectory);
+                Configuration);
 
-            DotNetTasks.DotNetBuild(s => s
-                .SetProjectFile(PluginProjectPath)
-                .SetConfiguration(Configuration)
-                .SetOutputDirectory(PluginBuildOutputDirectory)
-                .SetVersion(version)
-                .SetAssemblyVersion(GetMajorMinorPatch())
-                .SetFileVersion(GetMajorMinorPatch())
-                .SetInformationalVersion(version)
-                .SetProperty("VatSysPath", VatSysExePath.Parent.Parent));
+            CompilePluginProject(ExtensionBuildOutputDirectory, buildAsPlugin: false, vatSysExePath, version);
+            CompilePluginProject(PluginBuildOutputDirectory, buildAsPlugin: true, vatSysExePath, version);
+
+            // The VatSysExtensions.Hosting package copies extension.json to the output directory. The plugin build must
+            // not contain it: in a vatSys plugins directory, the extension host would also load the plugin as an
+            // extension.
+            (PluginBuildOutputDirectory / ExtensionBuildTasks.ManifestFileName).DeleteFile();
         });
 
     Target RepackPlugin => _ => _
@@ -198,60 +147,8 @@ class Build : FalloutBuild
         .DependsOn(CompilePlugin)
         .Executes(() =>
         {
-            var mainAssembly = PluginBuildOutputDirectory / PluginAssemblyFileName;
-            var assembliesToMerge = PluginBuildOutputDirectory
-                .GlobFiles("*.dll")
-                .Except([mainAssembly])
-                .ToArray();
-
-            if (!mainAssembly.FileExists())
-                throw new Exception($"Main assembly not found: {mainAssembly}");
-
-            foreach (var assembly in assembliesToMerge.Where(a => !a.FileExists()))
-                Log.Warning("Assembly not found (will be skipped): {Assembly}", assembly);
-
-            var existingAssemblies = assembliesToMerge.Where(a => a.FileExists()).ToArray();
-            if (existingAssemblies.Length == 0)
-            {
-                Log.Information("No assemblies found to repack, skipping");
-                return;
-            }
-
-            var settings = new ILRepackSettings()
-                .SetAssemblies([mainAssembly.ToString(), ..existingAssemblies.Select(a => a.ToString())])
-                .SetInternalize(false)
-                .SetParallel(true)
-                .SetOutput(mainAssembly.ToString())
-                .SetLib(PluginBuildOutputDirectory.ToString())  // Tell ILRepack where to find referenced assemblies
-                // MessagePack.Annotations 3.x ships BCL polyfills that clash with net472 runtime and BCL polyfill DLLs
-                .AddAllowDuplicate("System.Runtime.CompilerServices.AsyncMethodBuilderAttribute")
-                .AddAllowDuplicate("System.Runtime.CompilerServices.CallerArgumentExpressionAttribute")
-                .AddAllowDuplicate("System.Runtime.CompilerServices.CollectionBuilderAttribute")
-                .AddAllowDuplicate("System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute")
-                .AddAllowDuplicate("System.Runtime.CompilerServices.IsExternalInit")
-                .AddAllowDuplicate("System.Runtime.CompilerServices.SkipLocalsInitAttribute")
-                .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.ConstantExpectedAttribute")
-                .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.DoesNotReturnAttribute")
-                .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.DoesNotReturnIfAttribute")
-                .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.ExperimentalAttribute")
-                .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.StringSyntaxAttribute")
-                .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.UnscopedRefAttribute")
-                .AddAllowDuplicate("Microsoft.CodeAnalysis.EmbeddedAttribute");
-
-            Log.Information("Repacking {Count} assemblies into {MainAssembly}", existingAssemblies.Length, mainAssembly);
-            foreach (var assembly in existingAssemblies)
-                Log.Information("  - {Assembly}", assembly.Name);
-
-            ILRepackTasks.ILRepack(settings);
-
-            // Clean up original merged DLLs
-            foreach (var assembly in existingAssemblies)
-            {
-                assembly.DeleteFile();
-                Log.Information("Deleted {Assembly}", assembly);
-            }
-
-            Log.Information("Repack complete");
+            RepackAssembly(ExtensionBuildOutputDirectory);
+            RepackAssembly(PluginBuildOutputDirectory);
         });
 
     Target TestContracts => _ => _
@@ -264,14 +161,14 @@ class Build : FalloutBuild
         });
 
     Target TestPlugin => _ => _
-        .DependsOn(DownloadVatSys)
-        .Executes(() =>
+        .Executes(async () =>
         {
+            var vatSysExePath = await GetVatSysExePath();
             Log.Information("Running Plugin tests");
             DotNetTasks.DotNetTest(s => s
                 .SetProjectFile(PluginTestsProjectPath)
                 .SetConfiguration(Configuration)
-                .SetProperty("VatSysPath", VatSysExePath.Parent.Parent));
+                .SetProperty("VatSysExePath", vatSysExePath));
         });
 
     Target TestCore => _ => _
@@ -296,23 +193,13 @@ class Build : FalloutBuild
         .DependsOn(TestContracts, TestCore, TestPlugin, TestServer);
 
     Target Uninstall => _ => _
-        .Requires(() => ProfileName)
-        .Description("Uninstalls the plugin from the specified profile.")
+        .Description("Uninstalls the extension or the plugin.")
         .Executes(() =>
         {
-            var pluginsDirectory = GetVatSysPluginsDirectory(ProfileName);
-            AbsolutePath[] pluginDirectories =
-            [
-                pluginsDirectory / DebugPluginName,
-                pluginsDirectory / ReleasePluginName
-            ];
+            ExtensionBuildTasks.Uninstall(DebugPluginName, ProfileName);
+            ExtensionBuildTasks.Uninstall(ReleasePluginName, ProfileName);
 
-            foreach (var pluginDirectory in pluginDirectories)
-            {
-                pluginDirectory.DeleteDirectory();
-                Log.Information("Plugin uninstalled from {Directory}", pluginDirectory);
-            }
-
+            var pluginsDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName);
             var configFilePath = pluginsDirectory / "Configs" / "Maestro" / "Maestro.yaml";
             if (configFilePath.FileExists())
             {
@@ -321,26 +208,18 @@ class Build : FalloutBuild
             }
         });
 
+    // Installs the extension, or the plugin. Do not install both, because vatSys would run the extension two times.
     Target Install => _ => _
-        .Description("Installs the plugin to the specified profile.")
-        .Requires(() => ProfileName)
+        .Description("Installs the extension, or the plugin with --install-as-plugin.")
         .DependsOn(RepackPlugin)
         .DependsOn(Uninstall)
         .Executes(() =>
         {
-            var pluginsDirectory = GetVatSysPluginsDirectory(ProfileName);
-            Log.Information("Installing plugin to {TargetDirectory}", pluginsDirectory);
-
-            if (!pluginsDirectory.Exists())
-                pluginsDirectory.CreateDirectory();
-
-            // Copy plugin assemblies
-            var maestroPluginDirectory = pluginsDirectory / PluginName;
-            maestroPluginDirectory.CreateOrCleanDirectory();
-            foreach (var absolutePath in PluginBuildOutputDirectory.GetFiles())
-            {
-                absolutePath.CopyToDirectory(maestroPluginDirectory, ExistsPolicy.MergeAndOverwrite);
-            }
+            var pluginsDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName);
+            if (InstallAsPlugin)
+                InstallPlugin(pluginsDirectory / PluginName);
+            else
+                ExtensionBuildTasks.Install(ExtensionBuildOutputDirectory, PluginName, ProfileName);
 
             // Copy config
             var configFile = RootDirectory / "Maestro.yaml";
@@ -348,12 +227,10 @@ class Build : FalloutBuild
             configDestinationDirectory.CreateOrCleanDirectory();
 
             configFile.CopyToDirectory(configDestinationDirectory, ExistsPolicy.MergeAndOverwrite);
-
-            Log.Information("Plugin installed to {PluginsDirectory}", maestroPluginDirectory);
         });
 
     Target PackagePlugin => _ => _
-        .Description("Bundles the plugin along with supplementary files into a zip archive.")
+        .Description("Bundles the extension into a .vsext package, and the plugin along with supplementary files into a zip archive.")
         .DependsOn(CompilePlugin)
         .DependsOn(RepackPlugin)
         .DependsOn(TestContracts, TestCore, TestPlugin)
@@ -362,8 +239,12 @@ class Build : FalloutBuild
         {
             var dpiAwareFixScript = RootDirectory / "dpiawarefix.bat";
             var unblockDllsScript = RootDirectory / "unblock-dlls.bat";
-            var configFile = RootDirectory / "Maestro.yaml";
 
+            // The extension
+            ExtensionPackageDirectory.CreateOrCleanDirectory();
+            ExtensionBuildTasks.Pack(ExtensionBuildOutputDirectory, ExtensionPackageDirectory, GetSemanticVersion());
+
+            // The plugin
             PluginPackageDirectory.CreateOrCleanDirectory();
 
             // Copy plugin assemblies
@@ -371,9 +252,6 @@ class Build : FalloutBuild
             {
                 absolutePath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.MergeAndOverwrite);
             }
-
-            // Temporary for testing - include the config with the package
-            configFile.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
 
             dpiAwareFixScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
             unblockDllsScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
@@ -483,7 +361,7 @@ class Build : FalloutBuild
         });
 
     Target Release => _ => _
-        .Description("Creates a GitHub release with the plugin and server binaries attached.")
+        .Description("Creates a GitHub release with the extension, plugin, and server binaries attached.")
         .DependsOn(PackagePlugin, PackageServer, PackageTools)
         .Requires(() => GitHubToken)
         .Requires(() => GitRepository)
@@ -514,6 +392,21 @@ class Build : FalloutBuild
 
             var release = await githubClient.Repository.Release.Create(repositoryOwner, repositoryName, newRelease);
             Log.Information("Release created: {ReleaseUrl}", release.HtmlUrl);
+
+            // Upload the extension package as an asset. The .vsext package is a zip file too.
+            foreach (var extensionPackagePath in ExtensionPackageDirectory.GetFiles())
+            {
+                using var extensionPackageStream = File.OpenRead(extensionPackagePath);
+                var extensionAssetUpload = new ReleaseAssetUpload
+                {
+                    FileName = extensionPackagePath.Name,
+                    ContentType = "application/zip",
+                    RawData = extensionPackageStream
+                };
+
+                var extensionAsset = await githubClient.Repository.Release.UploadAsset(release, extensionAssetUpload);
+                Log.Information("Extension asset uploaded: {AssetUrl}", extensionAsset.BrowserDownloadUrl);
+            }
 
             // Upload the plugin zip as an asset
             using var pluginZipStream = File.OpenRead(PluginZipPath);
@@ -589,15 +482,111 @@ class Build : FalloutBuild
             Log.Information("Docker image pushed successfully");
         });
 
-    static AbsolutePath GetVatSysPluginsDirectory(string profileName)
+    void CompilePluginProject(AbsolutePath outputDirectory, bool buildAsPlugin, AbsolutePath vatSysExePath, string version)
     {
-        return GetVatSysProfilePath(profileName) / "Plugins";
+        DotNetTasks.DotNetBuild(s =>
+        {
+            s = s
+                .SetProjectFile(PluginProjectPath)
+                .SetConfiguration(Configuration)
+                .SetOutputDirectory(outputDirectory)
+                .SetVersion(version)
+                .SetAssemblyVersion(GetMajorMinorPatch())
+                .SetFileVersion(GetMajorMinorPatch())
+                .SetInformationalVersion(version)
+                .SetProperty("VatSysExePath", vatSysExePath)
+                .SetProperty("BuildAsPlugin", buildAsPlugin);
+
+            // The plugin build has its own obj directory, so that the two builds do not use the files of each other
+            return buildAsPlugin
+                ? s.SetProperty("IntermediateOutputPath", @"obj\Plugin\")
+                : s;
+        });
     }
 
-    static AbsolutePath GetVatSysProfilePath(string profileName)
+    // Merges all the dependencies into the plugin assembly, and deletes the merged files
+    void RepackAssembly(AbsolutePath outputDirectory)
     {
-        var documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        return Path.Combine(documentsPath, "vatSys Files", "Profiles", profileName);
+        var mainAssembly = outputDirectory / PluginAssemblyFileName;
+        var assembliesToMerge = outputDirectory
+            .GlobFiles("*.dll")
+            .Except([mainAssembly])
+            .ToArray();
+
+        if (!mainAssembly.FileExists())
+            throw new Exception($"Main assembly not found: {mainAssembly}");
+
+        if (assembliesToMerge.Length == 0)
+        {
+            Log.Information("No assemblies found to repack, skipping");
+            return;
+        }
+
+        // Do not internalize: the extension host finds the VatSysExtensions.Hosting types by their public full names
+        var settings = new ILRepackSettings()
+            .SetAssemblies([mainAssembly.ToString(), ..assembliesToMerge.Select(a => a.ToString())])
+            .SetInternalize(false)
+            .SetParallel(true)
+            .SetOutput(mainAssembly.ToString())
+            .SetLib(outputDirectory.ToString())  // Tell ILRepack where to find referenced assemblies
+            // MessagePack.Annotations 3.x ships BCL polyfills that clash with net472 runtime and BCL polyfill DLLs
+            .AddAllowDuplicate("System.Runtime.CompilerServices.AsyncMethodBuilderAttribute")
+            .AddAllowDuplicate("System.Runtime.CompilerServices.CallerArgumentExpressionAttribute")
+            .AddAllowDuplicate("System.Runtime.CompilerServices.CollectionBuilderAttribute")
+            .AddAllowDuplicate("System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute")
+            .AddAllowDuplicate("System.Runtime.CompilerServices.IsExternalInit")
+            .AddAllowDuplicate("System.Runtime.CompilerServices.SkipLocalsInitAttribute")
+            .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.ConstantExpectedAttribute")
+            .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.DoesNotReturnAttribute")
+            .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.DoesNotReturnIfAttribute")
+            .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.ExperimentalAttribute")
+            .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.StringSyntaxAttribute")
+            .AddAllowDuplicate("System.Diagnostics.CodeAnalysis.UnscopedRefAttribute")
+            .AddAllowDuplicate("Microsoft.CodeAnalysis.EmbeddedAttribute");
+
+        Log.Information("Repacking {Count} assemblies into {MainAssembly}", assembliesToMerge.Length, mainAssembly);
+        foreach (var assembly in assembliesToMerge)
+            Log.Information("  - {Assembly}", assembly.Name);
+
+        ILRepackTasks.ILRepack(settings);
+
+        // Clean up original merged DLLs
+        foreach (var assembly in assembliesToMerge)
+            assembly.DeleteFile();
+    }
+
+    void InstallPlugin(AbsolutePath pluginDirectory)
+    {
+        try
+        {
+            pluginDirectory.CreateOrCleanDirectory();
+            foreach (var file in PluginBuildOutputDirectory.GetFiles())
+                file.CopyToDirectory(pluginDirectory, ExistsPolicy.MergeAndOverwrite);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            // Usually, the plugins directory for all the profiles is in Program Files
+            throw new UnauthorizedAccessException(
+                $"Cannot change {pluginDirectory}: {ex.Message} Run the build again as an administrator, or set " +
+                "--profile-name to install the plugin to a profile.",
+                ex);
+        }
+
+        Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
+    }
+
+    // The parameter, or a vatSys that the build downloaded before, or a vatSys that the build downloads now. Thus, you
+    // do not need vatSys to build the plugin (for example, in GitHub Actions).
+    async Task<AbsolutePath> GetVatSysExePath()
+    {
+        if (VatSysExePath != null)
+            return VatSysExePath;
+
+        var setupDirectory = TemporaryDirectory / "vatsys-setup";
+        var downloadedExePath = setupDirectory / "bin" / "vatSys.exe";
+        return downloadedExePath.FileExists()
+            ? downloadedExePath
+            : await VatSysBuildTasks.DownloadVatSys(setupDirectory);
     }
 
     private string GetSemanticVersion()

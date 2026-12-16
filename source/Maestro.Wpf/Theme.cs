@@ -4,7 +4,7 @@ namespace Maestro.Wpf;
 
 public static class Theme
 {
-    // The vatSys colours, fonts, and bevels come from vatSysToolbox. These colours are only for Maestro.
+    // The vatSys colours, fonts, and bevels come from VatSysExtensions.Wpf. These colours are only for Maestro.
 
     public static SolidColorBrush UnstableColor { get; set; } = new(System.Drawing.Color.FromArgb(255, 255, 205, 105).ToWindowsColor());
     public static SolidColorBrush StableColor { get; set; } = new(System.Drawing.Color.FromArgb(255, 0, 0, 96).ToWindowsColor());

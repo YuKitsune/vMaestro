@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using vatSysToolbox.Controls;
+using VatSysExtensions.Controls;
 
 namespace Maestro.Wpf.Controls;
 

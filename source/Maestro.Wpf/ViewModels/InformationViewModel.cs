@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Maestro.Contracts.Coordination;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Windows;
 
 namespace Maestro.Wpf.ViewModels;
 

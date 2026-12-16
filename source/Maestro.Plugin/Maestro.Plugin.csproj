@@ -23,6 +23,9 @@
 	  <PackageReference Include="Serilog.Sinks.File" Version="[5.0.0]" />
 	  <PackageReference Include="System.Text.Json" Version="10.0.14" />
 	  <PackageReference Include="System.Threading.Channels" Version="10.0.10" />
+	  <PackageReference Include="VatSysExtensions.Core" Version="0.4.0" />
+	  <PackageReference Include="VatSysExtensions.Hosting" Version="0.4.0" />
+	  <PackageReference Include="VatSysExtensions.Wpf" Version="0.4.0" />
 	  <PackageReference Include="YamlDotNet" Version="18.1.0" />
 	</ItemGroup>
 
@@ -32,8 +35,17 @@
 	  <ProjectReference Include="..\Maestro.Wpf\Maestro.Wpf.csproj" />
 	</ItemGroup>
 
+	<!-- The path of vatSys.exe. The default is the vatSys that the vatSys installer writes to the registry. -->
 	<PropertyGroup>
-		<VatSysPath Condition="'$(VatSysPath)' == ''">$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Sawbe\vatSys@Path)</VatSysPath>
+		<VatSysExePath Condition="'$(VatSysExePath)' == ''">$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Sawbe\vatSys@Path)\bin\vatSys.exe</VatSysExePath>
+	</PropertyGroup>
+
+	<!--
+		The default build is a vatSys extension. With -p:BuildAsPlugin=true, the build is a normal vatSys plugin: the
+		PLUGIN symbol adds the Plugin class.
+	-->
+	<PropertyGroup Condition="'$(BuildAsPlugin)' == 'true'">
+		<DefineConstants>$(DefineConstants);PLUGIN</DefineConstants>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -41,7 +53,7 @@
 		<Reference Include="PresentationFramework" />
 		<Reference Include="System.ComponentModel.Composition" />
 		<Reference Include="vatSys">
-			<HintPath>$(VatSysPath)\bin\vatSys.exe</HintPath>
+			<HintPath>$(VatSysExePath)</HintPath>
 			<Private>False</Private>
 		</Reference>
 		<Reference Include="System.Windows.Forms" />

@@ -1,7 +1,7 @@
 ﻿using Maestro.Core.Contracts;
 using MediatR;
 using Serilog;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace Maestro.Plugin.Handlers;
 

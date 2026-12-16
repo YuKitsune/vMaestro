@@ -2,7 +2,6 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
-using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Messaging;
 using Maestro.Wpf.Contracts;
 using Maestro.Contracts.Flights;
@@ -12,8 +11,9 @@ using Maestro.Wpf.Controls;
 using Maestro.Wpf.ViewModels;
 using MediatR;
 using Serilog;
-using vatSysToolbox;
-using vatSysToolbox.Controls;
+using VatSysExtensions;
+using VatSysExtensions.Core;
+using VatSysExtensions.Controls;
 using Point = System.Windows.Point;
 
 namespace Maestro.Wpf.Views;
@@ -40,12 +40,26 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
     // Flight label reuse pool
     private readonly Dictionary<string, FlightLabelView> _flightLabels = new();
     private string? _vatsysSelectedTrackCallsign;
+    private readonly IMediator _mediator;
+    private readonly IErrorWindow _errorWindow;
+    private readonly LabelsConfiguration _labelsConfiguration;
+    private readonly IAirportConfigurationProvider _airportConfigurationProvider;
     private readonly ILogger _logger;
 
     DateTimeOffset ReferenceTime => DateTimeOffset.UtcNow.Add(ViewModel.ScrollOffset);
 
-    public MaestroView(MaestroViewModel maestroViewModel, ILogger logger)
+    public MaestroView(
+        MaestroViewModel maestroViewModel,
+        IMediator mediator,
+        IErrorWindow errorWindow,
+        LabelsConfiguration labelsConfiguration,
+        IAirportConfigurationProvider airportConfigurationProvider,
+        ILogger logger)
     {
+        _mediator = mediator;
+        _errorWindow = errorWindow;
+        _labelsConfiguration = labelsConfiguration;
+        _airportConfigurationProvider = airportConfigurationProvider;
         _logger = logger;
         InitializeComponent();
         DataContext = maestroViewModel;
@@ -164,8 +178,8 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
     {
         var textBlock = new TextBlock
         {
-            FontFamily = vatSysToolbox.VatSysFont.Family,
-            FontSize = vatSysToolbox.VatSysFont.Size,
+            FontFamily = VatSysExtensions.VatSysFont.Family,
+            FontSize = VatSysExtensions.VatSysFont.Size,
             Text = character
         };
 
@@ -359,7 +373,7 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
         {
             Width = canvasWidth,
             Height = footerHeight,
-            Fill = vatSysToolbox.VatSysColours.GetColour(vatsys.Colours.Identities.WindowBackground)
+            Fill = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.WindowBackground)
         };
 
         // Position at top when Direction is Up, bottom when Direction is Down
@@ -479,8 +493,8 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
             TextAlignment = TextAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Foreground = ViewModel.IsScrolling
-                ? vatSysToolbox.VatSysColours.GetColour(vatsys.Colours.Identities.InteractiveText)
-                : vatSysToolbox.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
+                ? VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.InteractiveText)
+                : VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
         };
 
         var border = new Border
@@ -548,14 +562,14 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
             {
                 Text = runways,
                 TextAlignment = TextAlignment.Right,
-                Foreground = vatSysToolbox.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
+                Foreground = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
             };
 
             var feederText = new TextBlock
             {
                 Text = feeders,
                 TextAlignment = TextAlignment.Right,
-                Foreground = vatSysToolbox.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
+                Foreground = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
             };
 
             if (direction == TimelineDirection.Up)
@@ -589,14 +603,14 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
             {
                 Text = runways,
                 TextAlignment = TextAlignment.Left,
-                Foreground = vatSysToolbox.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
+                Foreground = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
             };
 
             var feederText = new TextBlock
             {
                 Text = feeders,
                 TextAlignment = TextAlignment.Left,
-                Foreground = vatSysToolbox.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
+                Foreground = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
             };
 
             if (direction == TimelineDirection.Up)
@@ -1259,15 +1273,13 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
                 if (!_flightLabels.TryGetValue(key, out var flightLabel))
                 {
                     var approachTypes = GetApproachTypes(flight);
-                    // TODO: Grab the config from the View constructor or something
-                    var labelConfiguration = Ioc.Default.GetRequiredService<LabelsConfiguration>();
 
                     // Create new flight label
                     var flightLabelViewModel = new FlightLabelViewModel(
-                        Ioc.Default.GetRequiredService<IMediator>(),
-                        Ioc.Default.GetRequiredService<IErrorWindow>(),
+                        _mediator,
+                        _errorWindow,
                         ViewModel,
-                        labelConfiguration.GlobalColours,
+                        _labelsConfiguration.GlobalColours,
                         flight,
                         ViewModel.Runways,
                         approachTypes,
@@ -1341,10 +1353,9 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
         }
     }
 
-    static string[] GetApproachTypes(FlightDto flight)
+    string[] GetApproachTypes(FlightDto flight)
     {
-        var airportConfigurationProvider = Ioc.Default.GetRequiredService<IAirportConfigurationProvider>();
-        var airportConfiguration = airportConfigurationProvider.GetAirportConfiguration(flight.DestinationIdentifier);
+        var airportConfiguration = _airportConfigurationProvider.GetAirportConfiguration(flight.DestinationIdentifier);
         var results = new HashSet<string>();
         foreach (var trajectoryConfiguration in airportConfiguration.TerminalTrajectories)
         {

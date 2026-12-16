@@ -1,5 +1,5 @@
 ﻿<!--
-    The vatSys styles come from vatSysToolbox. This file adds the Maestro converters that the views use.
+    The vatSys styles come from VatSysExtensions.Wpf. This file adds the Maestro converters that the views use.
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -7,7 +7,7 @@
     xmlns:converters="clr-namespace:Maestro.Wpf.Converters">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/vatSysToolbox;component/Styles.xaml" />
+        <ResourceDictionary Source="/VatSysExtensions.Wpf;component/Styles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <converters:FontSizeToHeightConverter x:Key="FontSizeToHeightConverter"/>

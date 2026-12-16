@@ -5,8 +5,8 @@ using Maestro.Wpf.Contracts;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace Maestro.Plugin.Handlers;
 

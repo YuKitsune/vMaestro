@@ -6,7 +6,9 @@ namespace Maestro.Plugin.Configuration;
 
 public static class ConfigurationLocator
 {
-    public static string LocateConfigurationFile()
+    // The extension host loads the assembly from bytes, thus Assembly.Location is empty. Give the directory of the
+    // assembly file.
+    public static string LocateConfigurationFile(string assemblyDirectory)
     {
         const string configFileName = "Maestro.yaml";
 
@@ -24,7 +26,6 @@ public static class ConfigurationLocator
         }
 
         // Search the assembly directory last
-        var assemblyDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         searchDirectories.Add(assemblyDirectory);
 
         foreach (var searchDirectory in searchDirectories)

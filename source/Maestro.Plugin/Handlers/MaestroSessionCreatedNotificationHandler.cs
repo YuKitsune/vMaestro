@@ -1,17 +1,19 @@
 ﻿using Maestro.Core.Configuration;
+using Maestro.Core.Sessions;
 using Maestro.Core.Sessions.Contracts;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
 using Serilog;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 using vatsys;
 
 namespace Maestro.Plugin.Handlers;
 
 public class MaestroSessionCreatedNotificationHandler(
     IAirportConfigurationProvider airportConfigurationProvider,
+    ISessionManager sessionManager,
     LabelsConfiguration labelsConfiguration,
     WindowManager windowManager,
     IMediator mediator,
@@ -37,6 +39,10 @@ public class MaestroSessionCreatedNotificationHandler(
                 {
                     try
                     {
+                        // The extension destroys the sessions itself when it stops, before it closes the windows
+                        if (!sessionManager.SessionExists(notification.AirportIdentifier))
+                            return;
+
                         // TODO: Revisit confirmation dialog
                         await mediator.Send(
                             new DestroyMaestroSessionRequest(notification.AirportIdentifier),
@@ -58,6 +64,10 @@ public class MaestroSessionCreatedNotificationHandler(
                         errorWindow,
                         labelsConfiguration,
                         airportConfiguration),
+                    mediator,
+                    errorWindow,
+                    labelsConfiguration,
+                    airportConfigurationProvider,
                     logger);
             },
             new WindowOptions { Size = WindowSize.Absolute(640, 800) });

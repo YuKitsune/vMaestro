@@ -11,7 +11,8 @@ using Maestro.Core.Configuration;
 using Maestro.Wpf.Contracts;
 using MediatR;
 using Color = Maestro.Core.Configuration.Color;
-using vatSysToolbox;
+using VatSysExtensions;
+using VatSysExtensions.Core;
 
 namespace Maestro.Wpf.ViewModels;
 
@@ -490,7 +491,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
 
         // Default to interactive text
-        return vatSysToolbox.VatSysColours.GetColour(vatsys.Colours.Identities.InteractiveText).Color;
+        return VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.InteractiveText).Color;
     }
 
     System.Windows.Media.Color? GetColorByRunway(AirportColourConfiguration airportColourConfiguration, FlightDto flight)

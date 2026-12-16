@@ -44,7 +44,7 @@ public static class GitHubReleaseChecker
             var message = $"A new version of Maestro is available: {latestVersion} (current: {currentVersion}).";
 
             logger.Warning(message);
-            Errors.Add(new Exception(message), Plugin.Name);
+            Errors.Add(new Exception(message), Extension.Name);
         }
         catch (HttpRequestException ex)
         {
