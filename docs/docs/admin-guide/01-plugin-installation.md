@@ -35,7 +35,7 @@ The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main
    ```
 3. Run `unblock-dlls.bat` (included in the zip) to unblock the DLL files
 
-The release does not include the configuration (`Maestro.yaml`). Put it in the vatSys profile, in one of the locations in [Unable to locate Maestro.yaml](#unable-to-locate-maestroyaml). The repository has a minimal example configuration. This will need to be customised for your airport(s) before operational use.
+The extension and the zip do not include the configuration. Download the minimal example configuration (`Maestro.yaml`) from the same release, and put it in the vatSys profile, in one of the locations in [Unable to locate Maestro.yaml](#unable-to-locate-maestroyaml). This will need to be customised for your airport(s) before operational use.
 
 ## Verification
 
@@ -73,7 +73,7 @@ Ensure `Maestro.yaml` is placed in one of the following locations (searched in o
 2. `{ProfileDirectory}/Plugins/Configs/Maestro.yaml`
 3. `{ProfileDirectory}/Plugins/Maestro.yaml`
 4. `{ProfileDirectory}/Maestro.yaml`
-5. `{PluginDirectory}/Maestro.yaml` (only for the plugin: the extension host extracts the extension to a cache, and removes the old files)
+5. `{PluginDirectory}/Maestro.yaml` (only for the plugin, not the extension)
 
 See [Plugin Configuration](./02-plugin-configuration.md) for configuration details.
 

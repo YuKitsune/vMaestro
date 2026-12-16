@@ -361,7 +361,7 @@ class Build : FalloutBuild
         });
 
     Target Release => _ => _
-        .Description("Creates a GitHub release with the extension, plugin, and server binaries attached.")
+        .Description("Creates a GitHub release with the extension, plugin, and server binaries, and the example configuration attached.")
         .DependsOn(PackagePlugin, PackageServer, PackageTools)
         .Requires(() => GitHubToken)
         .Requires(() => GitRepository)
@@ -419,6 +419,20 @@ class Build : FalloutBuild
 
             var pluginAsset = await githubClient.Repository.Release.UploadAsset(release, pluginAssetUpload);
             Log.Information("Plugin asset uploaded: {AssetUrl}", pluginAsset.BrowserDownloadUrl);
+
+            // Upload the example configuration as a separate asset. The extension package and the plugin zip do not
+            // contain it, because the configuration must be in the vatSys profile.
+            var configFile = RootDirectory / "Maestro.yaml";
+            using var configStream = File.OpenRead(configFile);
+            var configAssetUpload = new ReleaseAssetUpload
+            {
+                FileName = configFile.Name,
+                ContentType = "application/yaml",
+                RawData = configStream
+            };
+
+            var configAsset = await githubClient.Repository.Release.UploadAsset(release, configAssetUpload);
+            Log.Information("Configuration asset uploaded: {AssetUrl}", configAsset.BrowserDownloadUrl);
 
             // Upload the server zip as an asset
             using var serverZipStream = File.OpenRead(ServerZipPath);
@@ -575,19 +589,10 @@ class Build : FalloutBuild
         Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
     }
 
-    // The parameter, or a vatSys that the build downloaded before, or a vatSys that the build downloads now. Thus, you
-    // do not need vatSys to build the plugin (for example, in GitHub Actions).
-    async Task<AbsolutePath> GetVatSysExePath()
-    {
-        if (VatSysExePath != null)
-            return VatSysExePath;
-
-        var setupDirectory = TemporaryDirectory / "vatsys-setup";
-        var downloadedExePath = setupDirectory / "bin" / "vatSys.exe";
-        return downloadedExePath.FileExists()
-            ? downloadedExePath
-            : await VatSysBuildTasks.DownloadVatSys(setupDirectory);
-    }
+    // The parameter, or a vatSys that the build downloaded before or downloads now. Thus, you do not need vatSys to
+    // build the plugin (for example, in GitHub Actions).
+    async Task<AbsolutePath> GetVatSysExePath() =>
+        VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys(TemporaryDirectory / "vatsys-setup");
 
     private string GetSemanticVersion()
     {
