@@ -131,14 +131,6 @@ public class Extension : IExtension
 #endif
         _logger!.Information("{PluginName} {Version} initialized.", Name, version);
 
-#if RELEASE
-        // Check for updates in background (fire-and-forget)
-        if (_configuration!.CheckForUpdates)
-        {
-            _ = GitHubReleaseChecker.CheckForUpdatesAsync(version, _logger);
-        }
-#endif
-
         // The extension can start after vatSys connected to VATSIM (for example, after a reload). Then Network.Connected
         // does not occur.
         if (Network.IsConnected)
@@ -147,16 +139,12 @@ public class Extension : IExtension
         return Task.CompletedTask;
     }
 
-    // Undo all that StartAsync did. After the stop, the extension host disposes the services. Thus, the work queue
-    // stops, and the connections to the Maestro server close.
     public async Task StopAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
         try
         {
             await StopWindCheck();
 
-            // A session ends when its window closes, but the window does not wait for it. Thus, end the sessions before
-            // the windows close.
             if (_sessionManager is not null && _mediator is not null)
             {
                 foreach (var airportIdentifier in _sessionManager.ActiveSessions)
@@ -183,7 +171,6 @@ public class Extension : IExtension
         WeakReferenceMessenger.Default.Send(new VatsysTrackSelectedNotification(callsign));
     }
 
-    // The extension host loads the assembly from bytes, thus Assembly.Location is empty
     PluginConfiguration ConfigureConfiguration(string assemblyDirectory)
     {
         var configFilePath = ConfigurationLocator.LocateConfigurationFile(assemblyDirectory);

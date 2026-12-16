@@ -23,23 +23,10 @@ For most installations, `{ProfileDirectory}/Maestro.yaml` is recommended.
 
 The configuration file contains the following sections:
 
-1. **CheckForUpdates**: Plugin update behaviour
-2. **Logging**: Log file settings
-3. **Server**: Server connection and permissions
-4. **Labels**: Colour schemes and label layouts
-5. **Airports**: Airport-specific configuration
-
-## Plugin Settings
-
-### Update Checks
-
-```yaml
-CheckForUpdates: false
-```
-
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `CheckForUpdates` | boolean | `true` | Whether to check for updates on startup. Set to `false` to maintain control over plugin versions. |
+1. **Logging**: Log file settings
+2. **Server**: Server connection and permissions
+3. **Labels**: Colour schemes and label layouts
+4. **Airports**: Airport-specific configuration
 
 ## Logging
 

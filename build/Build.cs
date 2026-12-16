@@ -589,8 +589,6 @@ class Build : FalloutBuild
         Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
     }
 
-    // The parameter, or a vatSys that the build downloaded before or downloads now. Thus, you do not need vatSys to
-    // build the plugin (for example, in GitHub Actions).
     async Task<AbsolutePath> GetVatSysExePath() =>
         VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys(TemporaryDirectory / "vatsys-setup");
 
