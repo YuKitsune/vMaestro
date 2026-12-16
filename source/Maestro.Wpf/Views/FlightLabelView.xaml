@@ -56,7 +56,7 @@
                             </DataTrigger>
                             <!--
                                 Selected for a swap: a raised border around a sunken border, as for the reference time.
-                                A frame is twice as thick. The border goes into the label, thus the label does not
+                                A frame is twice as thick. The border goes into the label, so the label does not
                                 change size.
                             -->
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">

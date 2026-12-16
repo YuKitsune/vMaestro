@@ -70,7 +70,7 @@ public class Extension : IExtension
         _configuration = configuration;
         _logger = logger;
 
-        // The service provider does not dispose the publisher, because it did not make it. The stop disposes it.
+        // The service provider does not dispose the publisher, because it did not make it. StopAsync disposes it.
         _notificationPublisher = new AsyncNotificationPublisher(logger);
 
         services
@@ -170,10 +170,10 @@ public class Extension : IExtension
             if (_notificationPublisher is not null)
                 await _notificationPublisher.DisposeAsync();
 
-            // The extension host disposes the Microsoft loggers after the stop
+            // The extension host disposes the Microsoft loggers after the extension is stopped
             _logSink.SetLogger(null);
 
-            // The service provider closes the log file after the stop
+            // The service provider closes the log file after the extension is stopped
             Log.CloseAndFlush();
         }
     }
@@ -211,7 +211,7 @@ public class Extension : IExtension
             .CreateLogger();
     }
 
-    // The Maestro logs go to the log file, and to the Extension Manager. The Microsoft logs do not go to the sink, thus
+    // The Maestro logs go to the log file, and to the Extension Manager. The Microsoft logs do not go to the sink, so
     // the logs do not go round in a loop.
     ILogger ConfigureLogger(ILoggingConfiguration loggingConfiguration, ILogger fileLogger)
     {
