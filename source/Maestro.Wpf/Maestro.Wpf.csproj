@@ -14,8 +14,8 @@
 	  <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
 	  <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
 	  <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
-	  <PackageReference Include="VatSysExtensions.Core" Version="0.4.1" />
-	  <PackageReference Include="VatSysExtensions.Wpf" Version="0.4.1" />
+	  <PackageReference Include="VatSysExtensions.Core" Version="0.5.0" />
+	  <PackageReference Include="VatSysExtensions.Wpf" Version="0.5.0" />
 	</ItemGroup>
 
 	<ItemGroup>
