@@ -47,6 +47,9 @@ public class Extension : IExtension
     // The actions that undo the start, in the opposite sequence of the start
     readonly Stack<Action> _stopActions = new();
 
+    // Sends the Maestro logs to the Extension Manager too
+    readonly MicrosoftLoggerSink _logSink = new();
+
     readonly AircraftLandingCircuitBreaker _aircraftLandingCircuitBreaker = new();
 
     PluginConfiguration? _configuration;
@@ -62,7 +65,8 @@ public class Extension : IExtension
     public void ConfigureExtension(IServiceCollection services, ExtensionContext context)
     {
         var configuration = ConfigureConfiguration(Path.GetDirectoryName(context.AssemblyPath)!);
-        var logger = ConfigureLogger(configuration.Logging);
+        var fileLogger = CreateFileLogger(configuration.Logging);
+        var logger = ConfigureLogger(configuration.Logging, fileLogger);
         _configuration = configuration;
         _logger = logger;
 
@@ -87,7 +91,9 @@ public class Extension : IExtension
             .AddSingleton<IFixLookup, VatsysFixLookup>()
             .AddSingleton<IPerformanceLookup>(new YamlPerformanceLookup(configuration.AircraftPerformance, logger))
             .AddSingleton(logger)
-            .AddLogging(builder => builder.AddSerilog(logger))
+            // The Microsoft logs (for example, from the work queue) go to the log file. The service provider disposes
+            // the file logger after the services that use it, and the dispose closes the log file.
+            .AddLogging(builder => builder.AddSerilog(fileLogger, dispose: true))
             .AddErrorWindow(Name)
             .AddWindowManager()
             .AddWorkQueue();
@@ -95,6 +101,10 @@ public class Extension : IExtension
 
     public Task StartAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
+        _logSink.SetLogger(serviceProvider
+            .GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()
+            .CreateLogger(Name));
+
         DpiAwareness.EnsureDpiAwareness();
 
         _mediator = serviceProvider.GetRequiredService<IMediator>();
@@ -160,7 +170,10 @@ public class Extension : IExtension
             if (_notificationPublisher is not null)
                 await _notificationPublisher.DisposeAsync();
 
-            // Close the log file
+            // The extension host disposes the Microsoft loggers after the stop
+            _logSink.SetLogger(null);
+
+            // The service provider closes the log file after the stop
             Log.CloseAndFlush();
         }
     }
@@ -182,17 +195,29 @@ public class Extension : IExtension
         return configuration;
     }
 
-    ILogger ConfigureLogger(ILoggingConfiguration loggingConfiguration)
+    // The log file. The Maestro logs and the Microsoft logs (for example, from the work queue) go to it.
+    static ILogger CreateFileLogger(ILoggingConfiguration loggingConfiguration)
     {
         var logFileName = Path.Combine(Helpers.GetFilesFolder(), "maestro_log.txt");
 
         // TODO: Include the airport in the log output
-        var logger = new LoggerConfiguration()
+        return new LoggerConfiguration()
             .WriteTo.File(
                 path: logFileName,
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: loggingConfiguration.MaxFileAgeDays,
                 outputTemplate: "{Timestamp:u} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+            .MinimumLevel.Is(loggingConfiguration.LogLevel)
+            .CreateLogger();
+    }
+
+    // The Maestro logs go to the log file, and to the Extension Manager. The Microsoft logs do not go to the sink, thus
+    // the logs do not go round in a loop.
+    ILogger ConfigureLogger(ILoggingConfiguration loggingConfiguration, ILogger fileLogger)
+    {
+        var logger = new LoggerConfiguration()
+            .WriteTo.Logger(fileLogger)
+            .WriteTo.Sink(_logSink)
             .MinimumLevel.Is(loggingConfiguration.LogLevel)
             .CreateLogger();
 
