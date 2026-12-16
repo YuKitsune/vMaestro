@@ -53,9 +53,10 @@
                                 <Setter Property="Visibility" Value="Visible"/>
                                 <Setter Property="extensionsControls:Bevel.BorderType" Value="Raised"/>
                             </DataTrigger>
+                            <!-- The sunken border below is inside this border -->
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                 <Setter Property="Visibility" Value="Visible"/>
-                                <Setter Property="extensionsControls:Bevel.BorderType" Value="Outline"/>
+                                <Setter Property="extensionsControls:Bevel.BorderType" Value="Raised"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsOpen, ElementName=ContextMenu}" Value="True">
                                 <Setter Property="Visibility" Value="Visible"/>
@@ -64,6 +65,26 @@
                             <DataTrigger Binding="{Binding IsDragging, RelativeSource={RelativeSource AncestorType={x:Type views:FlightLabelView}}}" Value="True">
                                 <Setter Property="Visibility" Value="Visible"/>
                                 <Setter Property="extensionsControls:Bevel.BorderType" Value="Sunken"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+            </Border>
+
+            <!--
+                When the flight is selected for a swap, a sunken border is inside the raised border, as for the reference
+                time
+            -->
+            <Border
+                Margin="{x:Static extensionsControls:Bevel.BorderThickness}"
+                BorderThickness="{x:Static extensionsControls:Bevel.BorderThickness}"
+                extensionsControls:Bevel.BorderType="Sunken">
+                <Border.Style>
+                    <Style TargetType="{x:Type Border}">
+                        <Setter Property="Visibility" Value="Hidden"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
