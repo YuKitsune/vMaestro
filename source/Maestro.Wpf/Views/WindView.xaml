@@ -30,7 +30,7 @@
             <Run Text=" feet"/>
         </TextBlock>
 
-        <Border Style="{StaticResource SunkenBorderStyle}">
+        <Border Style="{StaticResource OutlineBorderStyle}">
             <Border Padding="4">
                 <StackPanel Orientation="Vertical">
                     <Slider Value="{Binding UpperWindSpeed}"
@@ -40,10 +40,7 @@
                             Maximum="200"/>
 
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Speed"/>
-                        <TextBlock Text=": "/>
-                        <TextBlock Text="{Binding UpperWindSpeed}" Padding="4,0,2,0"/>
-                        <TextBlock Text=" kts"/>
+                        <TextBlock Text="Speed [0 - 200 kts]"/>
                     </StackPanel>
 
                     <Border Padding="4" />
@@ -54,10 +51,7 @@
                             Minimum="0"
                             Maximum="360"/>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Direction"/>
-                        <TextBlock Text=": "/>
-                        <TextBlock Text="{Binding UpperWindDirection}" Padding="4,0,2,0"/>
-                        <TextBlock Text=" deg"/>
+                        <TextBlock Text="Direction [0 - 360 deg]"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -67,7 +61,7 @@
 
         <TextBlock Text="Surface wind"/>
 
-        <Border Style="{StaticResource SunkenBorderStyle}">
+        <Border Style="{StaticResource OutlineBorderStyle}">
             <Border Padding="4">
                 <StackPanel Orientation="Vertical">
                     <Slider Value="{Binding SurfaceWindSpeed}"
@@ -76,10 +70,7 @@
                             Minimum="0"
                             Maximum="200"/>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Speed"/>
-                        <TextBlock Text=": "/>
-                        <TextBlock Text="{Binding SurfaceWindSpeed}" Padding="4,0,2,0"/>
-                        <TextBlock Text=" kts"/>
+                        <TextBlock Text="Speed [0 - 200 kts]"/>
                     </StackPanel>
 
                     <Border Padding="4" />
@@ -90,10 +81,7 @@
                             Minimum="0"
                             Maximum="360"/>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Direction"/>
-                        <TextBlock Text=": "/>
-                        <TextBlock Text="{Binding SurfaceWindDirection}" Padding="4,0,2,0"/>
-                        <TextBlock Text=" deg"/>
+                        <TextBlock Text="Direction [0 - 360 deg]"/>
                     </StackPanel>
                 </StackPanel>
             </Border>

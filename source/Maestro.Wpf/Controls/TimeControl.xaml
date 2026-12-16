@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:Maestro.Wpf.Controls"
              xmlns:toolbox="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
-             xmlns:toolboxControls="clr-namespace:VatSysExtensions.Controls;assembly=VatSysExtensions.Wpf"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
@@ -26,16 +25,15 @@
             <ColumnDefinition Width="20"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Left buttons (single chevron - 1 minute intervals) -->
+        <!-- Left buttons (single arrow - 1 minute intervals) -->
         <Button Grid.Row="0"
                 Name="MinuteDownButton"
                 Style="{StaticResource ButtonBaseStyle}"
                 Click="MinuteDownButton_Click"
                 Padding="1"
                 Margin="0,0,1,0">
-            <toolboxControls:Arrow Direction="Down"
-                                   Foreground="{toolbox:VatSysColour InteractiveText}"
-                                   Width="8" Height="8"/>
+            <controls:TimeArrow Direction="Down"
+                                Foreground="{toolbox:VatSysColour InteractiveText}"/>
         </Button>
 
         <Button Grid.Column="1"
@@ -44,9 +42,8 @@
                 Click="MinuteUpButton_Click"
                 Padding="1"
                 Margin="1,0,1,0">
-            <toolboxControls:Arrow Direction="Up"
-                                   Foreground="{toolbox:VatSysColour InteractiveText}"
-                                   Width="8" Height="8"/>
+            <controls:TimeArrow Direction="Up"
+                                Foreground="{toolbox:VatSysColour InteractiveText}"/>
         </Button>
 
         <!-- Middle time display -->
@@ -61,15 +58,16 @@
                        Margin="4,2"/>
         </Border>
 
-        <!-- Right buttons (double chevron - 5 minute intervals) -->
+        <!-- Right buttons (double arrow - 5 minute intervals) -->
         <Button Grid.Column="3"
                 Name="FiveMinuteDownButton"
                 Style="{StaticResource ButtonBaseStyle}"
                 Click="FiveMinuteDownButton_Click"
                 Padding="1"
                 Margin="1,0,1,0">
-            <controls:DoubleChevron Direction="Down"
-                                    Foreground="{toolbox:VatSysColour InteractiveText}"/>
+            <controls:TimeArrow Direction="Down"
+                                IsDouble="True"
+                                Foreground="{toolbox:VatSysColour InteractiveText}"/>
         </Button>
 
         <Button Grid.Column="4"
@@ -78,8 +76,9 @@
                 Click="FiveMinuteUpButton_Click"
                 Padding="1"
                 Margin="1,0,0,0">
-            <controls:DoubleChevron Direction="Up"
-                                    Foreground="{toolbox:VatSysColour InteractiveText}"/>
+            <controls:TimeArrow Direction="Up"
+                                IsDouble="True"
+                                Foreground="{toolbox:VatSysColour InteractiveText}"/>
         </Button>
     </Grid>
 </UserControl>

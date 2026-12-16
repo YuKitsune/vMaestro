@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:Maestro.Wpf.Controls"
              xmlns:toolbox="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
+             xmlns:toolboxControls="clr-namespace:VatSysExtensions.Controls;assembly=VatSysExtensions.Wpf"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:viewModels="clr-namespace:Maestro.Wpf.ViewModels"
@@ -45,7 +46,7 @@
 
         <TextBlock Text="Runway Acceptance Rates:"/>
         <Border Padding="0,2,0,0" />
-        <Border Style="{StaticResource SunkenBorderStyle}">
+        <Border Style="{StaticResource OutlineBorderStyle}">
             <Border Padding="2">
                 <ItemsControl ItemsSource="{Binding Path=RunwayConfigurationItems}" Margin="2">
                     <ItemsControl.ItemsPanel>
@@ -61,6 +62,7 @@
 
                             <StackPanel Orientation="Vertical">
                                 <Slider Value="{Binding LandingRateSeconds}"
+                                        toolboxControls:SliderValue.IsVisible="False"
                                         TickFrequency="5"
                                         IsSnapToTickEnabled="true"
                                         Minimum="{Binding DataContext.MinimumLandingRateSeconds, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=UserControl}}"
@@ -89,7 +91,7 @@
         <TextBlock Text="Apply:" />
         <Border Padding="0,2,0,0" />
         <Border
-            Style="{StaticResource SunkenBorderStyle}">
+            Style="{StaticResource OutlineBorderStyle}">
             <Border Padding="2">
                 <Grid>
                     <Grid.ColumnDefinitions>

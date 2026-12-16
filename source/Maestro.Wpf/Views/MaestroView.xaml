@@ -84,7 +84,8 @@
             Grid.RowSpan="2">
 
             <Border.Resources>
-                <Style TargetType="{x:Type Separator}" BasedOn="{StaticResource {x:Type Separator}}">
+                <!-- The light edge is on the left -->
+                <Style TargetType="{x:Type Separator}" BasedOn="{StaticResource RaisedSeparatorStyle}">
                     <Setter Property="Margin" Value="4,0,4,0" />
                     <Setter Property="toolboxControls:Bevel.Orientation" Value="Vertical" />
                 </Style>

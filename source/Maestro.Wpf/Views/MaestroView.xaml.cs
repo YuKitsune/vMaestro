@@ -408,6 +408,7 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
                 Height = LineThickness,
                 Width = ticks.Width,
             };
+            tick.SetResourceReference(StyleProperty, "RaisedSeparatorStyle");
             Bevel.SetOrientation(tick, Orientation.Horizontal);
 
             tick.Loaded += PositionOnCanvas(
@@ -428,13 +429,14 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
         TimelineDirection direction,
         double ladderYOffset)
     {
-        // Draw left border
+        // Draw left border. The light edge is on the left.
         var leftBorder = new Separator
         {
             Width = LineThickness,
             Height = canvasHeight,
             ClipToBounds = true,
         };
+        leftBorder.SetResourceReference(StyleProperty, "RaisedSeparatorStyle");
         Bevel.SetOrientation(leftBorder, Orientation.Vertical);
 
         leftBorder.Loaded += PositionOnCanvas(
@@ -443,14 +445,13 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
 
         LadderCanvas.Children.Add(leftBorder);
 
-        // Draw right border
+        // Draw right border. The light edge is on the right.
         var rightBorder = new Separator
         {
             Width = LineThickness,
             Height = canvasHeight,
             ClipToBounds = true,
         };
-        rightBorder.SetResourceReference(StyleProperty, "RaisedSeparatorStyle");
         Bevel.SetOrientation(rightBorder, Orientation.Vertical);
 
         rightBorder.Loaded += PositionOnCanvas(
@@ -484,7 +485,7 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
 
     void DrawTimeReferenceBox(TimelineElement timeline, DateTimeOffset referenceTime, TimelineDirection direction)
     {
-        // Draw reference time in an outline border (like V1)
+        // Draw reference time in a raised border around a sunken border (like V1)
         const double refBoxWidth = 80;
 
         var refTimeText = new TextBlock
@@ -497,13 +498,19 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
                 : VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
         };
 
+        var innerBorder = new Border
+        {
+            Child = refTimeText
+        };
+        innerBorder.SetResourceReference(StyleProperty, "SunkenBorderStyle");
+
         var border = new Border
         {
             Width = refBoxWidth,
             Height = 32,
-            Child = refTimeText
+            Child = innerBorder
         };
-        border.SetResourceReference(StyleProperty, "OutlineBorderStyle");
+        border.SetResourceReference(StyleProperty, "RaisedBorderStyle");
 
         // Position at top when Direction is Up, bottom when Direction is Down
         if (direction == TimelineDirection.Up)
