@@ -500,12 +500,14 @@ class Build : FalloutBuild
     {
         DotNetTasks.DotNetBuild(s =>
         {
+            // Do not set the assembly version. The SDK makes it from the version. If the build or the project sets it, the
+            // XAML compiler adds it to the pack URIs of the views, and WPF can read the XAML of another build that has the
+            // same assembly version (for example, two debug builds).
             s = s
                 .SetProjectFile(PluginProjectPath)
                 .SetConfiguration(Configuration)
                 .SetOutputDirectory(outputDirectory)
                 .SetVersion(version)
-                .SetAssemblyVersion(GetMajorMinorPatch())
                 .SetFileVersion(GetMajorMinorPatch())
                 .SetInformationalVersion(version)
                 .SetProperty("VatSysExePath", vatSysExePath)

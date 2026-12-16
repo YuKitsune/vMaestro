@@ -5,10 +5,16 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
+	</PropertyGroup>
 
+	<!--
+		Do not set AssemblyVersion. The SDK makes it from the version. If the project or the build sets it, the XAML
+		compiler adds it to the pack URIs of the views, and WPF can read the XAML of another build that has the same
+		assembly version (for example, two debug builds).
+	-->
+	<PropertyGroup>
 		<Version>0.0.0</Version>
 		<Metadata Condition="'$(BuildMetadata)' != ''">+$(BuildMetadata)</Metadata>
-		<AssemblyVersion>$(Version)</AssemblyVersion>
 		<FileVersion>$(Version)</FileVersion>
 		<InformationalVersion>$(Version)$(Metadata)</InformationalVersion>
 	</PropertyGroup>
