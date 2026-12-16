@@ -29,7 +29,6 @@
         "CompileServer",
         "CompileTools",
         "CreateRelease",
-        "DownloadVatSys",
         "Install",
         "PackagePlugin",
         "PackageServer",
@@ -52,7 +51,8 @@
         "Verbose",
         "Normal",
         "Minimal",
-        "Quiet"
+        "Quiet",
+        "Information"
       ]
     },
     "FalloutBuild": {
@@ -71,7 +71,7 @@
         },
         "NoLogo": {
           "type": "boolean",
-          "description": "Disables displaying the NUKE logo"
+          "description": "Disables displaying the Fallout logo"
         },
         "Partition": {
           "type": "string",
@@ -136,17 +136,21 @@
           "description": "The GitHub token to use when creating releases",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
         },
+        "InstallAsPlugin": {
+          "type": "boolean",
+          "description": "Install the plugin build, in place of the extension build"
+        },
         "ProfileName": {
           "type": "string",
-          "description": "The name of the vatSys profile where the plugin should be (un)installed"
+          "description": "The name of the vatSys profile to install the extension to. If empty, the extension is installed for all the profiles (usually in Program Files)"
         },
         "ServerOutputDirectory": {
           "type": "string",
           "description": "Output directory for server build"
         },
-        "VatSysPath": {
+        "VatSysExePath": {
           "type": "string",
-          "description": "Path to the vatSys installation"
+          "description": "Path to vatSys.exe. If empty, the build downloads vatSys"
         }
       }
     },

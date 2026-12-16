@@ -23,6 +23,7 @@ using VatSysExtensions.Core.BackgroundWork;
 using VatSysExtensions.Hosting;
 using VatSysExtensions.Windows;
 using vatsys;
+using vatsys.Plugin;
 
 namespace Maestro.Plugin;
 
