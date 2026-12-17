@@ -133,13 +133,8 @@ class Build : FalloutBuild
                 version,
                 Configuration);
 
-            CompilePluginProject(ExtensionBuildOutputDirectory, buildAsPlugin: false, vatSysExePath, version);
-            CompilePluginProject(PluginBuildOutputDirectory, buildAsPlugin: true, vatSysExePath, version);
-
-            // The VatSysExtensions.Hosting package copies extension.json to the output directory. The plugin build must
-            // not contain it: in a vatSys plugins directory, the extension host would also load the plugin as an
-            // extension.
-            (PluginBuildOutputDirectory / ExtensionBuildTasks.ManifestFileName).DeleteFile();
+            CompileExtensionBuild(vatSysExePath, version);
+            CompilePluginBuild(vatSysExePath, version);
         });
 
     Target RepackPlugin => _ => _
@@ -496,28 +491,41 @@ class Build : FalloutBuild
             Log.Information("Docker image pushed successfully");
         });
 
-    void CompilePluginProject(AbsolutePath outputDirectory, bool buildAsPlugin, AbsolutePath vatSysExePath, string version)
-    {
-        DotNetTasks.DotNetBuild(s =>
-        {
-            // Do not set the assembly version. The SDK makes it from the version. If the build or the project sets it, the
-            // XAML compiler adds it to the pack URIs of the views, and WPF can read the XAML of another build that has the
-            // same assembly version (for example, two debug builds).
-            s = s
-                .SetProjectFile(PluginProjectPath)
-                .SetConfiguration(Configuration)
-                .SetOutputDirectory(outputDirectory)
-                .SetVersion(version)
-                .SetFileVersion(GetMajorMinorPatch())
-                .SetInformationalVersion(version)
-                .SetProperty("VatSysExePath", vatSysExePath)
-                .SetProperty("BuildAsPlugin", buildAsPlugin);
+    // Do not set the assembly version in these builds. The SDK makes it from the version. If the build or the project
+    // sets it, the XAML compiler adds it to the pack URIs of the views, and WPF can read the XAML of another build that
+    // has the same assembly version (for example, two debug builds).
 
+    // Builds the vatSys extension
+    void CompileExtensionBuild(AbsolutePath vatSysExePath, string version)
+    {
+        DotNetTasks.DotNetBuild(s => s
+            .SetProjectFile(PluginProjectPath)
+            .SetConfiguration(Configuration)
+            .SetOutputDirectory(ExtensionBuildOutputDirectory)
+            .SetVersion(version)
+            .SetFileVersion(GetMajorMinorPatch())
+            .SetInformationalVersion(version)
+            .SetProperty("VatSysExePath", vatSysExePath));
+    }
+
+    // Builds the normal vatSys plugin. The PLUGIN symbol adds the Plugin class.
+    void CompilePluginBuild(AbsolutePath vatSysExePath, string version)
+    {
+        DotNetTasks.DotNetBuild(s => s
+            .SetProjectFile(PluginProjectPath)
+            .SetConfiguration(Configuration)
+            .SetOutputDirectory(PluginBuildOutputDirectory)
+            .SetVersion(version)
+            .SetFileVersion(GetMajorMinorPatch())
+            .SetInformationalVersion(version)
+            .SetProperty("VatSysExePath", vatSysExePath)
+            .SetProperty("BuildAsPlugin", true)
             // The plugin build has its own obj directory, so that the two builds do not use the files of each other
-            return buildAsPlugin
-                ? s.SetProperty("IntermediateOutputPath", @"obj\Plugin\")
-                : s;
-        });
+            .SetProperty("IntermediateOutputPath", @"obj\Plugin\"));
+
+        // The VatSysExtensions.Hosting package copies extension.json to the output directory. The plugin build must not
+        // contain it: in a vatSys plugins directory, the extension host would also load the plugin as an extension.
+        (PluginBuildOutputDirectory / ExtensionBuildTasks.ManifestFileName).DeleteFile();
     }
 
     // Merges all the dependencies into the plugin assembly, and deletes the merged files
