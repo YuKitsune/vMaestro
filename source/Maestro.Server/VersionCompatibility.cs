@@ -21,7 +21,7 @@ public static class VersionCompatibility
         }
 
         // For stable releases, major and minor versions must match
-        return clientParts.Major == serverParts.Major && clientParts.Minor == serverParts.Minor;
+        return clientParts.Major == serverParts.Major && clientParts.Minor <= serverParts.Minor;
     }
 
     static bool IsDevBuild((int Major, int Minor, int Patch, string? PreRelease) version)
