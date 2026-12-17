@@ -2,17 +2,18 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
-using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Messaging;
 using Maestro.Wpf.Contracts;
 using Maestro.Contracts.Flights;
 using Maestro.Contracts.Shared;
 using Maestro.Core.Configuration;
 using Maestro.Wpf.Controls;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using MediatR;
 using Serilog;
+using VatSysExtensions;
+using VatSysExtensions.Core;
+using VatSysExtensions.Controls;
 using Point = System.Windows.Point;
 
 namespace Maestro.Wpf.Views;
@@ -39,12 +40,26 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
     // Flight label reuse pool
     private readonly Dictionary<string, FlightLabelView> _flightLabels = new();
     private string? _vatsysSelectedTrackCallsign;
+    private readonly IMediator _mediator;
+    private readonly IErrorWindow _errorWindow;
+    private readonly LabelsConfiguration _labelsConfiguration;
+    private readonly IAirportConfigurationProvider _airportConfigurationProvider;
     private readonly ILogger _logger;
 
     DateTimeOffset ReferenceTime => DateTimeOffset.UtcNow.Add(ViewModel.ScrollOffset);
 
-    public MaestroView(MaestroViewModel maestroViewModel, ILogger logger)
+    public MaestroView(
+        MaestroViewModel maestroViewModel,
+        IMediator mediator,
+        IErrorWindow errorWindow,
+        LabelsConfiguration labelsConfiguration,
+        IAirportConfigurationProvider airportConfigurationProvider,
+        ILogger logger)
     {
+        _mediator = mediator;
+        _errorWindow = errorWindow;
+        _labelsConfiguration = labelsConfiguration;
+        _airportConfigurationProvider = airportConfigurationProvider;
         _logger = logger;
         InitializeComponent();
         DataContext = maestroViewModel;
@@ -163,8 +178,8 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
     {
         var textBlock = new TextBlock
         {
-            FontFamily = Theme.FontFamily,
-            FontSize = Theme.FontSize,
+            FontFamily = VatSysExtensions.VatSysFont.Family,
+            FontSize = VatSysExtensions.VatSysFont.Size,
             Text = character
         };
 
@@ -180,8 +195,8 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
         // Calculate ladder width from label items (character count * character width)
         int totalCharacters = labelLayout.Items.Sum(item => item.Width + item.Padding);
         // Add padding from UserControl and margin from ItemsControl in FlightLabelView
-        // UserControl.Padding + ItemsControl.Margin = 2 * BeveledBorderThickness on each side
-        double horizontalSpacing = 2 * (Theme.BeveledBorderThickness.Left + Theme.BeveledBorderThickness.Right);
+        // UserControl.Padding + ItemsControl.Margin = 2 * Bevel.BorderThickness on each side
+        double horizontalSpacing = 2 * (Bevel.BorderThickness.Left + Bevel.BorderThickness.Right);
         double ladderWidth = totalCharacters * characterWidth + horizontalSpacing;
 
         const double tickWidth = 8;
@@ -358,7 +373,7 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
         {
             Width = canvasWidth,
             Height = footerHeight,
-            Fill = Theme.BackgroundColor
+            Fill = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.WindowBackground)
         };
 
         // Position at top when Direction is Up, bottom when Direction is Down
@@ -388,12 +403,13 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
         {
             var yPosition = GetYPositionForOffset(yOffset, canvasHeight, direction) + ladderYOffset;
 
-            var tick = new BeveledLine
+            var tick = new Separator
             {
-                Orientation = Orientation.Horizontal,
                 Height = LineThickness,
                 Width = ticks.Width,
             };
+            tick.SetResourceReference(StyleProperty, "RaisedSeparatorStyle");
+            Bevel.SetOrientation(tick, Orientation.Horizontal);
 
             tick.Loaded += PositionOnCanvas(
                 x: ticks.X + ticks.Width / 2,
@@ -413,14 +429,15 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
         TimelineDirection direction,
         double ladderYOffset)
     {
-        // Draw left border
-        var leftBorder = new BeveledLine
+        // Draw left border. The light edge is on the left.
+        var leftBorder = new Separator
         {
-            Orientation = Orientation.Vertical,
             Width = LineThickness,
             Height = canvasHeight,
             ClipToBounds = true,
         };
+        leftBorder.SetResourceReference(StyleProperty, "RaisedSeparatorStyle");
+        Bevel.SetOrientation(leftBorder, Orientation.Vertical);
 
         leftBorder.Loaded += PositionOnCanvas(
             top: ladderYOffset,
@@ -428,15 +445,14 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
 
         LadderCanvas.Children.Add(leftBorder);
 
-        // Draw right border
-        var rightBorder = new BeveledLine
+        // Draw right border. The light edge is on the right.
+        var rightBorder = new Separator
         {
-            Orientation = Orientation.Vertical,
             Width = LineThickness,
             Height = canvasHeight,
             ClipToBounds = true,
-            Flipped = true,
         };
+        Bevel.SetOrientation(rightBorder, Orientation.Vertical);
 
         rightBorder.Loaded += PositionOnCanvas(
             top: ladderYOffset,
@@ -469,7 +485,7 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
 
     void DrawTimeReferenceBox(TimelineElement timeline, DateTimeOffset referenceTime, TimelineDirection direction)
     {
-        // Draw reference time using BeveledBorder (like V1)
+        // Draw reference time in a raised border around a sunken border (like V1)
         const double refBoxWidth = 80;
 
         var refTimeText = new TextBlock
@@ -477,17 +493,18 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
             Text = referenceTime.ToString("HH:mm:ss"),
             TextAlignment = TextAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Foreground = ViewModel.IsScrolling ? Theme.InteractiveTextColor : Theme.GenericTextColor
+            Foreground = ViewModel.IsScrolling
+                ? VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.InteractiveText)
+                : VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
         };
 
-        var border = new BeveledBorder
+        var border = new Border
         {
             Width = refBoxWidth,
             Height = 32,
-            BevelType = BevelType.Outline,
-            BorderThickness = Theme.BeveledBorderThickness,
             Child = refTimeText
         };
+        border.SetResourceReference(StyleProperty, "FrameBorderStyle");
 
         // Position at top when Direction is Up, bottom when Direction is Down
         if (direction == TimelineDirection.Up)
@@ -546,14 +563,14 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
             {
                 Text = runways,
                 TextAlignment = TextAlignment.Right,
-                Foreground = Theme.GenericTextColor
+                Foreground = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
             };
 
             var feederText = new TextBlock
             {
                 Text = feeders,
                 TextAlignment = TextAlignment.Right,
-                Foreground = Theme.GenericTextColor
+                Foreground = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
             };
 
             if (direction == TimelineDirection.Up)
@@ -587,14 +604,14 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
             {
                 Text = runways,
                 TextAlignment = TextAlignment.Left,
-                Foreground = Theme.GenericTextColor
+                Foreground = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
             };
 
             var feederText = new TextBlock
             {
                 Text = feeders,
                 TextAlignment = TextAlignment.Left,
-                Foreground = Theme.GenericTextColor
+                Foreground = VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.GenericText)
             };
 
             if (direction == TimelineDirection.Up)
@@ -1257,15 +1274,13 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
                 if (!_flightLabels.TryGetValue(key, out var flightLabel))
                 {
                     var approachTypes = GetApproachTypes(flight);
-                    // TODO: Grab the config from the View constructor or something
-                    var labelConfiguration = Ioc.Default.GetRequiredService<LabelsConfiguration>();
 
                     // Create new flight label
                     var flightLabelViewModel = new FlightLabelViewModel(
-                        Ioc.Default.GetRequiredService<IMediator>(),
-                        Ioc.Default.GetRequiredService<IErrorReporter>(),
+                        _mediator,
+                        _errorWindow,
                         ViewModel,
-                        labelConfiguration.GlobalColours,
+                        _labelsConfiguration.GlobalColours,
                         flight,
                         ViewModel.Runways,
                         approachTypes,
@@ -1339,10 +1354,9 @@ public partial class MaestroView : IRecipient<VatsysTrackSelectedNotification>
         }
     }
 
-    static string[] GetApproachTypes(FlightDto flight)
+    string[] GetApproachTypes(FlightDto flight)
     {
-        var airportConfigurationProvider = Ioc.Default.GetRequiredService<IAirportConfigurationProvider>();
-        var airportConfiguration = airportConfigurationProvider.GetAirportConfiguration(flight.DestinationIdentifier);
+        var airportConfiguration = _airportConfigurationProvider.GetAirportConfiguration(flight.DestinationIdentifier);
         var results = new HashSet<string>();
         foreach (var trajectoryConfiguration in airportConfiguration.TerminalTrajectories)
         {

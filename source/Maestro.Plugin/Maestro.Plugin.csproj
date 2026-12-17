@@ -5,10 +5,16 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
+	</PropertyGroup>
 
+	<!--
+		Do not set AssemblyVersion. The SDK makes it from the version. If the project or the build sets it, the XAML
+		compiler adds it to the pack URIs of the views, and WPF can read the XAML of another build that has the same
+		assembly version (for example, two debug builds).
+	-->
+	<PropertyGroup>
 		<Version>0.0.0</Version>
 		<Metadata Condition="'$(BuildMetadata)' != ''">+$(BuildMetadata)</Metadata>
-		<AssemblyVersion>$(Version)</AssemblyVersion>
 		<FileVersion>$(Version)</FileVersion>
 		<InformationalVersion>$(Version)$(Metadata)</InformationalVersion>
 	</PropertyGroup>
@@ -18,9 +24,14 @@
 	  <PackageReference Include="MediatR" Version="[12.4.1]" />
 	  <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
 	  <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
+	  <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.10" />
+	  <PackageReference Include="Serilog.Extensions.Logging" Version="3.1.0" />
 	  <PackageReference Include="Serilog.Sinks.File" Version="[5.0.0]" />
 	  <PackageReference Include="System.Text.Json" Version="10.0.14" />
 	  <PackageReference Include="System.Threading.Channels" Version="10.0.10" />
+	  <PackageReference Include="VatSysExtensions.Core" Version="0.5.2" />
+	  <PackageReference Include="VatSysExtensions.Hosting" Version="0.5.2" />
+	  <PackageReference Include="VatSysExtensions.Wpf" Version="0.5.2" />
 	  <PackageReference Include="YamlDotNet" Version="18.1.0" />
 	</ItemGroup>
 
@@ -30,8 +41,17 @@
 	  <ProjectReference Include="..\Maestro.Wpf\Maestro.Wpf.csproj" />
 	</ItemGroup>
 
+	<!-- The path of vatSys.exe. The default is the vatSys that the vatSys installer writes to the registry. -->
 	<PropertyGroup>
-		<VatSysPath Condition="'$(VatSysPath)' == ''">$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Sawbe\vatSys@Path)</VatSysPath>
+		<VatSysExePath Condition="'$(VatSysExePath)' == ''">$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Sawbe\vatSys@Path)\bin\vatSys.exe</VatSysExePath>
+	</PropertyGroup>
+
+	<!--
+		The default build is a vatSys extension. With -p:BuildAsPlugin=true, the build is a normal vatSys plugin: the
+		PLUGIN symbol adds the Plugin class.
+	-->
+	<PropertyGroup Condition="'$(BuildAsPlugin)' == 'true'">
+		<DefineConstants>$(DefineConstants);PLUGIN</DefineConstants>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -39,7 +59,7 @@
 		<Reference Include="PresentationFramework" />
 		<Reference Include="System.ComponentModel.Composition" />
 		<Reference Include="vatSys">
-			<HintPath>$(VatSysPath)\bin\vatSys.exe</HintPath>
+			<HintPath>$(VatSysExePath)</HintPath>
 			<Private>False</Private>
 		</Reference>
 		<Reference Include="System.Windows.Forms" />

@@ -1,22 +1,23 @@
-﻿using System.Windows;
-using Maestro.Core.Configuration;
+﻿using Maestro.Core.Configuration;
+using Maestro.Core.Sessions;
 using Maestro.Core.Sessions.Contracts;
-using Maestro.Plugin.Infrastructure;
-using Maestro.Wpf.Integrations;
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
 using Serilog;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 using vatsys;
 
 namespace Maestro.Plugin.Handlers;
 
 public class MaestroSessionCreatedNotificationHandler(
     IAirportConfigurationProvider airportConfigurationProvider,
+    ISessionManager sessionManager,
     LabelsConfiguration labelsConfiguration,
     WindowManager windowManager,
     IMediator mediator,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     ILogger logger)
     : INotificationHandler<MaestroSessionCreatedNotification>
 {
@@ -28,28 +29,20 @@ public class MaestroSessionCreatedNotificationHandler(
             .Select(rm => new RunwayModeViewModel(rm, airportConfiguration.DefaultOffModeSeparationSeconds))
             .ToArray();
 
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Maestro(notification.AirportIdentifier),
             $"TFMS: {notification.AirportIdentifier}",
-            _ => new MaestroView(
-                new MaestroViewModel(
-                    notification.AirportIdentifier,
-                    airportConfiguration.Runways, // TODO: Remove these, and just use the Airport Configuration
-                    runwayModes,
-                    airportConfiguration.Views,
-                    mediator,
-                    errorReporter,
-                    labelsConfiguration,
-                    airportConfiguration),
-                logger),
-            shrinkToContent: false,
-            new Size(640, 800),
-            configureForm: form =>
+            windowHandle =>
             {
-                form.Closed += async (_, _) =>
+                // The session ends when the window closes
+                windowHandle.BeforeClose += async (_, _) =>
                 {
                     try
                     {
+                        // The extension destroys the sessions itself when it stops, before it closes the windows
+                        if (!sessionManager.SessionExists(notification.AirportIdentifier))
+                            return;
+
                         // TODO: Revisit confirmation dialog
                         await mediator.Send(
                             new DestroyMaestroSessionRequest(notification.AirportIdentifier),
@@ -57,10 +50,27 @@ public class MaestroSessionCreatedNotificationHandler(
                     }
                     catch (Exception ex)
                     {
-                        errorReporter.ReportError(ex);
+                        errorWindow.Show(ex.Message);
                     }
                 };
-            });
+
+                return new MaestroView(
+                    new MaestroViewModel(
+                        notification.AirportIdentifier,
+                        airportConfiguration.Runways, // TODO: Remove these, and just use the Airport Configuration
+                        runwayModes,
+                        airportConfiguration.Views,
+                        mediator,
+                        errorWindow,
+                        labelsConfiguration,
+                        airportConfiguration),
+                    mediator,
+                    errorWindow,
+                    labelsConfiguration,
+                    airportConfigurationProvider,
+                    logger);
+            },
+            new WindowOptions { Size = WindowSize.Absolute(640, 800) });
 
         // Immediately start session if we're connected to VATSIM
         if (Network.IsConnected)

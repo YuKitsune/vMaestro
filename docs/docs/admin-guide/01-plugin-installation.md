@@ -13,6 +13,21 @@ This page covers how to install the vMaestro plugin into vatSys.
 
 ## Installation
 
+Each release contains vMaestro as an extension and as a plugin. Install only one of them. If you install both, vatSys runs vMaestro two times.
+
+### As an extension
+
+The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) loads the extension. It can update the extension while vatSys runs.
+
+1. Install the vatSys Extension Host.
+2. Download the `dev.eoinmotherway.maestro-<version>.vsext` file from the [latest release](https://github.com/YuKitsune/vMaestro/releases)
+3. Put the file into your vatSys plugins directory:
+   ```
+   Documents\vatSys Files\Profiles\<Profile Name>\Plugins
+   ```
+
+### As a plugin
+
 1. Download the `Maestro.Plugin.<version>.zip` file from the [latest release](https://github.com/YuKitsune/vMaestro/releases)
 2. Extract `Maestro.Plugin.<version>.zip` into your vatSys plugins directory:
    ```
@@ -20,7 +35,7 @@ This page covers how to install the vMaestro plugin into vatSys.
    ```
 3. Run `unblock-dlls.bat` (included in the zip) to unblock the DLL files
 
-The zip includes a minimal example configuration (`Maestro.yaml`). This will need to be customised for your airport(s) before operational use.
+The extension and the zip do not include the configuration. Download the minimal example configuration (`Maestro.yaml`) from the same release, and put it in the vatSys profile. This will need to be customised for your airport(s) before operational use.
 
 ## Verification
 
@@ -33,7 +48,7 @@ The zip includes a minimal example configuration (`Maestro.yaml`). This will nee
 
 ### TFMS menu item not appearing
 
-The DLL files may be blocked by Windows security.
+If you installed the plugin, the DLL files may be blocked by Windows security.
 
 1. Locate `unblock-dlls.bat` in the plugin folder (or a parent folder)
 2. Run the script by double-clicking it
@@ -58,7 +73,7 @@ Ensure `Maestro.yaml` is placed in one of the following locations (searched in o
 2. `{ProfileDirectory}/Plugins/Configs/Maestro.yaml`
 3. `{ProfileDirectory}/Plugins/Maestro.yaml`
 4. `{ProfileDirectory}/Maestro.yaml`
-5. `{PluginDirectory}/Maestro.yaml`
+5. `{PluginDirectory}/Maestro.yaml` (only for the plugin, not the extension)
 
 See [Plugin Configuration](./02-plugin-configuration.md) for configuration details.
 

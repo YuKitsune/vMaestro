@@ -14,11 +14,26 @@
 	  <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
 	  <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
 	  <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+	  <PackageReference Include="VatSysExtensions.Core" Version="0.5.2" />
+	  <PackageReference Include="VatSysExtensions.Wpf" Version="0.5.2" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <ProjectReference Include="..\Maestro.Contracts\Maestro.Contracts.csproj" />
 	  <ProjectReference Include="..\Maestro.Core\Maestro.Core.csproj" />
+	</ItemGroup>
+
+	<!-- The path of vatSys.exe. The default is the vatSys that the vatSys installer writes to the registry. -->
+	<PropertyGroup>
+		<VatSysExePath Condition="'$(VatSysExePath)' == ''">$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Sawbe\vatSys@Path)\bin\vatSys.exe</VatSysExePath>
+	</PropertyGroup>
+
+	<!-- VatSysExtensions.Wpf gets the colours and the fonts from vatSys -->
+	<ItemGroup>
+		<Reference Include="vatSys">
+			<HintPath>$(VatSysExePath)</HintPath>
+			<Private>False</Private>
+		</Reference>
 	</ItemGroup>
 
 </Project>

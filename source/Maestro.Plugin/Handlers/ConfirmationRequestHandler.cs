@@ -2,16 +2,18 @@
 using Maestro.Wpf.ViewModels;
 using Maestro.Wpf.Views;
 using MediatR;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace Maestro.Plugin.Handlers;
 
-public class ConfirmationRequestHandler(GuiInvoker guiInvoker) : IRequestHandler<ConfirmationRequest, ConfirmationResponse>
+public class ConfirmationRequestHandler(IGuiInvoker guiInvoker, IErrorWindow errorWindow) : IRequestHandler<ConfirmationRequest, ConfirmationResponse>
 {
     public Task<ConfirmationResponse> Handle(ConfirmationRequest request, CancellationToken cancellationToken)
     {
         var taskCompletionSource = new TaskCompletionSource<ConfirmationResponse>();
 
-        guiInvoker.InvokeOnUiThread(mainForm =>
+        guiInvoker.InvokeOnGUI(mainForm =>
         {
             try
             {
@@ -30,7 +32,7 @@ public class ConfirmationRequestHandler(GuiInvoker guiInvoker) : IRequestHandler
 
                 var dialogView = new DialogView(dialogViewModel);
 
-                dialogForm = new VatSysForm(request.Title, _ => dialogView, shrinkToContent: true);
+                dialogForm = new VatSysForm(request.Title, _ => dialogView, errorWindow, sizeToContent: true);
 
                 // Handle form closing via X button as cancel
                 dialogForm.FormClosing += (sender, e) =>

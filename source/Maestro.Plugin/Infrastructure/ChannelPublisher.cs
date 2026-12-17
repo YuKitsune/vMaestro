@@ -58,7 +58,7 @@ public class AsyncNotificationPublisher : INotificationPublisher, IAsyncDisposab
                         // Log error but don't stop processing other handlers
                         _logger.Error(exception, "Failed to process notification {NotificationType} in handler {HandlerType}",
                             workItem.Notification.GetType(), handler.GetType());
-                        Errors.Add(exception, Plugin.Name);
+                        Errors.Add(exception, Extension.Name);
                     }
                 });
 
@@ -72,7 +72,7 @@ public class AsyncNotificationPublisher : INotificationPublisher, IAsyncDisposab
             {
                 // This should rarely happen since individual handler errors are caught above
                 _logger.Error(exception, "Failed to process notification {NotificationType}", workItem.Notification.GetType());
-                Errors.Add(exception, Plugin.Name);
+                Errors.Add(exception, Extension.Name);
             }
         }
     }
@@ -81,7 +81,16 @@ public class AsyncNotificationPublisher : INotificationPublisher, IAsyncDisposab
     {
         _cancellationTokenSource.Cancel();
         _channel.Writer.Complete();
-        await _processTask;
+
+        try
+        {
+            await _processTask;
+        }
+        catch (OperationCanceledException)
+        {
+            // The cancellation stops the loop
+        }
+
         _cancellationTokenSource.Dispose();
     }
 

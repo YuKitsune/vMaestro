@@ -9,9 +9,10 @@ using Maestro.Contracts.Flights;
 using Maestro.Contracts.Shared;
 using Maestro.Core.Configuration;
 using Maestro.Wpf.Contracts;
-using Maestro.Wpf.Integrations;
 using MediatR;
 using Color = Maestro.Core.Configuration.Color;
+using VatSysExtensions;
+using VatSysExtensions.Core;
 
 namespace Maestro.Wpf.ViewModels;
 
@@ -93,7 +94,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -113,7 +114,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -133,7 +134,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -151,7 +152,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -167,7 +168,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -188,7 +189,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -211,7 +212,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -234,7 +235,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -252,7 +253,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -272,7 +273,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -287,7 +288,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -302,7 +303,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -325,7 +326,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -338,7 +339,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -346,14 +347,14 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
     ObservableCollection<LabelItemViewModel> _labelItems = [];
 
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly MaestroViewModel _maestroViewModel;
     readonly GlobalColourConfiguration _globalColorConfiguration;
     readonly string[] _availableRunways;
     readonly string[] _availableApproachTypes;
 
     public FlightLabelViewModel(IMediator mediator,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         MaestroViewModel maestroViewModel,
         GlobalColourConfiguration globalColorConfiguration,
         FlightDto flightViewModel,
@@ -362,7 +363,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         string? vatsysSelectedTrackCallsign = null)
     {
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _maestroViewModel = maestroViewModel;
         _globalColorConfiguration = globalColorConfiguration;
         _availableRunways = availableRunways;
@@ -490,7 +491,7 @@ public partial class FlightLabelViewModel : ObservableObject, IRecipient<VatsysT
         }
 
         // Default to interactive text
-        return Theme.InteractiveTextColor.Color;
+        return VatSysExtensions.VatSysColours.GetColour(vatsys.Colours.Identities.InteractiveText).Color;
     }
 
     System.Windows.Media.Color? GetColorByRunway(AirportColourConfiguration airportColourConfiguration, FlightDto flight)

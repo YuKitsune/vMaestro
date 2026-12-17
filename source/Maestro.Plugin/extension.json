@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "dev.eoinmotherway.maestro",
+  "name": "Maestro",
+  "version": "0.0.0",
+  "description": "Emulates the Maestro Traffic Flow Management System.",
+  "developer": "Eoin Motherway",
+  "license": "MIT",
+  "links": {
+    "homepage": "https://github.com/YuKitsune/vMaestro",
+    "documentation": "https://maestro.eoinmotherway.dev"
+  },
+  "entryAssembly": "Maestro.Plugin.dll"
+}
