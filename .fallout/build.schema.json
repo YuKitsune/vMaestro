@@ -29,7 +29,8 @@
         "CompileServer",
         "CompileTools",
         "CreateRelease",
-        "Install",
+        "InstallExtension",
+        "InstallPlugin",
         "PackagePlugin",
         "PackageServer",
         "PackageTools",
@@ -135,10 +136,6 @@
           "type": "string",
           "description": "The GitHub token to use when creating releases",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
-        },
-        "InstallAsPlugin": {
-          "type": "boolean",
-          "description": "Install the plugin build, in place of the extension build"
         },
         "ProfileName": {
           "type": "string",

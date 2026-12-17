@@ -49,9 +49,6 @@ class Build : FalloutBuild
     [Parameter("The name of the vatSys profile to install the extension to. If empty, the extension is installed for all the profiles (usually in Program Files).")]
     readonly string ProfileName;
 
-    [Parameter("Install the plugin build, in place of the extension build")]
-    readonly bool InstallAsPlugin;
-
     [Parameter("Path to vatSys.exe. If empty, the build downloads vatSys.")]
     readonly AbsolutePath VatSysExePath;
 
@@ -203,18 +200,48 @@ class Build : FalloutBuild
             }
         });
 
-    // Installs the extension, or the plugin. Do not install both, because vatSys would run the extension two times.
-    Target Install => _ => _
+    Target InstallExtension => _ => _
         .Description("Installs the extension, or the plugin with --install-as-plugin.")
         .DependsOn(RepackPlugin)
         .DependsOn(Uninstall)
         .Executes(() =>
         {
             var pluginsDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName);
-            if (InstallAsPlugin)
-                InstallPlugin(pluginsDirectory / PluginName);
-            else
-                ExtensionBuildTasks.Install(ExtensionBuildOutputDirectory, PluginName, ProfileName);
+            ExtensionBuildTasks.Install(ExtensionBuildOutputDirectory, PluginName, ProfileName);
+
+            // Copy config
+            var configFile = RootDirectory / "Maestro.yaml";
+            var configDestinationDirectory = pluginsDirectory / "Configs" / "Maestro";
+            configDestinationDirectory.CreateOrCleanDirectory();
+
+            configFile.CopyToDirectory(configDestinationDirectory, ExistsPolicy.MergeAndOverwrite);
+        });
+
+    Target InstallPlugin => _ => _
+        .Description("Installs the extension, or the plugin with --install-as-plugin.")
+        .DependsOn(RepackPlugin)
+        .DependsOn(Uninstall)
+        .Executes(() =>
+        {
+            var pluginsDirectory = ExtensionBuildTasks.GetPluginsDirectory(ProfileName);
+            var pluginDirectory = pluginsDirectory / PluginName;
+            
+            try
+            {
+                pluginDirectory.CreateOrCleanDirectory();
+                foreach (var file in PluginBuildOutputDirectory.GetFiles())
+                    file.CopyToDirectory(pluginDirectory, ExistsPolicy.MergeAndOverwrite);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                // Usually, the plugins directory for all the profiles is in Program Files
+                throw new UnauthorizedAccessException(
+                    $"Cannot change {pluginDirectory}: {ex.Message} Run the build again as an administrator, or set " +
+                    "--profile-name to install the plugin to a profile.",
+                    ex);
+            }
+
+            Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
 
             // Copy config
             var configFile = RootDirectory / "Maestro.yaml";
@@ -577,26 +604,6 @@ class Build : FalloutBuild
         // Clean up original merged DLLs
         foreach (var assembly in assembliesToMerge)
             assembly.DeleteFile();
-    }
-
-    void InstallPlugin(AbsolutePath pluginDirectory)
-    {
-        try
-        {
-            pluginDirectory.CreateOrCleanDirectory();
-            foreach (var file in PluginBuildOutputDirectory.GetFiles())
-                file.CopyToDirectory(pluginDirectory, ExistsPolicy.MergeAndOverwrite);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            // Usually, the plugins directory for all the profiles is in Program Files
-            throw new UnauthorizedAccessException(
-                $"Cannot change {pluginDirectory}: {ex.Message} Run the build again as an administrator, or set " +
-                "--profile-name to install the plugin to a profile.",
-                ex);
-        }
-
-        Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
     }
 
     // The parameter, or the vatSys that is installed, or a vatSys that the build downloaded before or downloads now. So
