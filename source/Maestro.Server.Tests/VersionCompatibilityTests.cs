@@ -32,10 +32,21 @@ public class VersionCompatibilityTests
 
     [Theory]
     [InlineData("1.0.0", "1.1.0")]
-    [InlineData("1.1.0", "1.0.0")]
     [InlineData("1.0.0", "1.2.0")]
     [InlineData("2.3.0", "2.5.0")]
-    public void IsCompatible_ShouldReturnFalse_WhenMinorVersionsDiffer(
+    public void IsCompatible_ShouldReturnTrue_WhenClientMinorIsOlder(
+        string clientVersion,
+        string serverVersion)
+    {
+        var result = VersionCompatibility.IsCompatible(clientVersion, serverVersion);
+        result.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("1.1.0", "1.0.0")]
+    [InlineData("1.2.0", "1.0.0")]
+    [InlineData("2.5.0", "2.3.0")]
+    public void IsCompatible_ShouldReturnFalse_WhenMinorIsNewer(
         string clientVersion,
         string serverVersion)
     {
