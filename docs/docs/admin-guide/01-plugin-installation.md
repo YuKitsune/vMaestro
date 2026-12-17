@@ -20,7 +20,7 @@ Each release contains vMaestro as an extension and as a plugin. Install only one
 The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) loads the extension. It can update the extension while vatSys runs.
 
 1. Install the vatSys Extension Host.
-2. Download the `dev.eoinmotherway.maestro-<version>.vsext` file from the [latest release](https://github.com/YuKitsune/vMaestro/releases)
+2. Download the `MaestroExtension.<version>.vsext` file from the [latest release](https://github.com/YuKitsune/vMaestro/releases)
 3. Put the file into your vatSys plugins directory:
    ```
    Documents\vatSys Files\Profiles\<Profile Name>\Plugins
@@ -28,8 +28,8 @@ The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main
 
 ### As a plugin
 
-1. Download the `Maestro.Plugin.<version>.zip` file from the [latest release](https://github.com/YuKitsune/vMaestro/releases)
-2. Extract `Maestro.Plugin.<version>.zip` into your vatSys plugins directory:
+1. Download the `MaestroPlugin.<version>.zip` file from the [latest release](https://github.com/YuKitsune/vMaestro/releases)
+2. Extract `MaestroPlugin.<version>.zip` into your vatSys plugins directory:
    ```
    Documents\vatSys Files\Profiles\<Profile Name>\Plugins\MaestroPlugin
    ```

@@ -83,7 +83,7 @@ class Build : FalloutBuild
     AbsolutePath ExtensionBuildOutputDirectory => TemporaryDirectory / "build-extension";
     AbsolutePath PluginBuildOutputDirectory => TemporaryDirectory / "build-plugin";
     AbsolutePath ExtensionPackageDirectory => TemporaryDirectory / "package-extension";
-    AbsolutePath PluginZipPath => TemporaryDirectory / $"Maestro.Plugin.{GetSemanticVersion()}.zip";
+    AbsolutePath PluginZipPath => TemporaryDirectory / $"MaestroPlugin.{GetSemanticVersion()}.zip";
     AbsolutePath PluginPackageDirectory => TemporaryDirectory / "package-plugin";
 
     // Server paths (self-contained linux-x64)
@@ -237,7 +237,7 @@ class Build : FalloutBuild
 
             // The extension
             ExtensionPackageDirectory.CreateOrCleanDirectory();
-            ExtensionBuildTasks.Pack(ExtensionBuildOutputDirectory, ExtensionPackageDirectory, GetSemanticVersion());
+            ExtensionBuildTasks.Pack(ExtensionBuildOutputDirectory, ExtensionPackageDirectory, "MaestroExtension", GetSemanticVersion());
 
             // The plugin
             PluginPackageDirectory.CreateOrCleanDirectory();
@@ -599,8 +599,10 @@ class Build : FalloutBuild
         Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
     }
 
+    // The parameter, or the vatSys that is installed, or a vatSys that the build downloaded before or downloads now. So
+    // you do not need vatSys to build the plugin (for example, in GitHub Actions).
     async Task<AbsolutePath> GetVatSysExePath() =>
-        VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys(TemporaryDirectory / "vatsys-setup");
+        VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys();
 
     private string GetSemanticVersion()
     {

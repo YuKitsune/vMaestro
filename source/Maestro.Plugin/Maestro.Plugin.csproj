@@ -29,9 +29,9 @@
 	  <PackageReference Include="Serilog.Sinks.File" Version="[5.0.0]" />
 	  <PackageReference Include="System.Text.Json" Version="10.0.14" />
 	  <PackageReference Include="System.Threading.Channels" Version="10.0.10" />
-	  <PackageReference Include="VatSysExtensions.Core" Version="0.5.2" />
-	  <PackageReference Include="VatSysExtensions.Hosting" Version="0.5.2" />
-	  <PackageReference Include="VatSysExtensions.Wpf" Version="0.5.2" />
+	  <PackageReference Include="VatSysExtensions.Core" Version="0.5.3" />
+	  <PackageReference Include="VatSysExtensions.Hosting" Version="0.5.3" />
+	  <PackageReference Include="VatSysExtensions.Wpf" Version="0.5.3" />
 	  <PackageReference Include="YamlDotNet" Version="18.1.0" />
 	</ItemGroup>
 
