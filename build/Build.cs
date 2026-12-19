@@ -261,6 +261,7 @@ class Build : FalloutBuild
         {
             var dpiAwareFixScript = RootDirectory / "dpiawarefix.bat";
             var unblockDllsScript = RootDirectory / "unblock-dlls.bat";
+            var configFile = RootDirectory / "Maestro.yaml";
 
             // The extension
             ExtensionPackageDirectory.CreateOrCleanDirectory();
@@ -277,6 +278,7 @@ class Build : FalloutBuild
 
             dpiAwareFixScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
             unblockDllsScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
+            configFile.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
 
             if (PluginZipPath.FileExists())
                 PluginZipPath.DeleteFile();
