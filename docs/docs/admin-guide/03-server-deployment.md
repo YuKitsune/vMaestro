@@ -89,18 +89,15 @@ Server configuration is provided via environment variables or `appsettings.json`
 
 ## Plugin Configuration
 
-Configure the plugin to point to the server using `Server.Uri` in `Maestro.yaml`. Define one or more environments under `Server.Environments` -- each environment is an isolated session group clients can connect to.
+Configure the plugin to point to the server using `Server.Uri` in `Maestro.yaml`.
 
 ```yaml
 Server:
   Uri: https://maestro.example.com/hub
-  Environments:
-    - VATSIM
-    - Training
   TimeoutSeconds: 30
 ```
 
-When connecting, controllers select which environment to join from a dropdown in the connection window. Controllers in different environments do not share session state.
+The environment a controller joins is derived from the server they select in the vatSys connect window (e.g. `VATSIM` for the live network, `SweatBox-1` for SweatBox 1). Controllers in different environments do not share session state.
 
 See [Plugin Configuration](02-plugin-configuration.md#server-configuration) for the full reference.
 

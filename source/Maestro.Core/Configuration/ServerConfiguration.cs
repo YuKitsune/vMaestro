@@ -5,7 +5,13 @@ namespace Maestro.Core.Configuration;
 public class ServerConfiguration
 {
     public required Uri Uri { get; init; }
-    public required string[] Environments { get; init; } = ["Default"];
+    /// <summary>
+    ///     No longer used: the environment is derived from the server selected in the vatSys connect window.
+    ///     Kept so that existing configuration files still load.
+    /// </summary>
+    [Obsolete("The environment is derived from the VATSIM server vatSys is connected to.")]
+    public string[]? Environments { get; init; }
+
     public int TimeoutSeconds { get; init; } = 30;
     public bool AutoConnect { get; init; } = false;
     public required Dictionary<string, Role[]> Permissions { get; init; }

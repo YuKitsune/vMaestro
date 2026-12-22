@@ -31,8 +31,6 @@ public class MaestroConnection : IMaestroConnection, IAsyncDisposable
 
     HubConnection? _hubConnection;
 
-    public string Environment { get; }
-
     // [MemberNotNull(nameof(_serverConfiguration))]
     public bool IsConnected => _hubConnection is not null && _hubConnection.State is not HubConnectionState.Disconnected;
     public Role Role { get; private set; }
@@ -43,7 +41,6 @@ public class MaestroConnection : IMaestroConnection, IAsyncDisposable
         ServerConfiguration serverConfiguration,
         Uri serverUrl,
         string airportIdentifier,
-        string environment,
         IMediator mediator,
         ISessionManager sessionManager,
         ILogger logger)
@@ -51,14 +48,13 @@ public class MaestroConnection : IMaestroConnection, IAsyncDisposable
         _serverConfiguration = serverConfiguration;
         _serverUrl = serverUrl;
         _airportIdentifier = airportIdentifier;
-        Environment = environment;
 
         _mediator = mediator;
         _sessionManager = sessionManager;
         _logger = logger;
     }
 
-    public async Task Start(string callsign, CancellationToken cancellationToken)
+    public async Task Start(string callsign, string environment, CancellationToken cancellationToken)
     {
         if (IsConnected)
             throw new MaestroException("Cannot start the connection when already connected.");
@@ -68,7 +64,7 @@ public class MaestroConnection : IMaestroConnection, IAsyncDisposable
         var clientVersion = AssemblyVersionHelper.GetVersion(typeof(MaestroConnection).Assembly);
 
         _hubConnection = new HubConnectionBuilder()
-            .WithUrl(_serverUrl + $"?environment={Environment}&airportIdentifier={_airportIdentifier}&callsign={callsign}&version={clientVersion}")
+            .WithUrl(_serverUrl + $"?environment={Uri.EscapeDataString(environment)}&airportIdentifier={_airportIdentifier}&callsign={callsign}&version={clientVersion}")
             .WithServerTimeout(TimeSpan.FromSeconds(_serverConfiguration.TimeoutSeconds))
             .WithAutomaticReconnect(new InfiniteRetryPolicy())
             .WithStatefulReconnect()

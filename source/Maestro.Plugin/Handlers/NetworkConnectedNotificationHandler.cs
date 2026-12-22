@@ -7,7 +7,9 @@ using Serilog;
 
 namespace Maestro.Plugin.Handlers;
 
-public record NetworkConnectedNotification(string PositionIdentifier) : INotification;
+/// <param name="PositionIdentifier">The callsign the controller connected to the network with.</param>
+/// <param name="Environment">The environment derived from the server selected in the vatSys connect window.</param>
+public record NetworkConnectedNotification(string PositionIdentifier, string Environment) : INotification;
 
 public class NetworkConnectedNotificationHandler(
     IMaestroConnectionManager connectionManager,
@@ -24,7 +26,19 @@ public class NetworkConnectedNotificationHandler(
             if (!connectionManager.TryGetConnection(airportIdentifier, out var connection))
             {
                 if (serverConfiguration.AutoConnect)
-                    await AutoConnect(airportIdentifier, cancellationToken);
+                {
+                    logger.Information(
+                        "Automatically connecting {AirportIdentifier} to {ServerUrl} ({Environment})",
+                        airportIdentifier,
+                        connectionManager.CurrentServerUrl,
+                        notification.Environment);
+
+                    // Creates the connection and starts it, since we're connected to the network.
+                    // Errors are reported by the handler.
+                    await mediator.Send(
+                        new CreateConnectionRequest(airportIdentifier, connectionManager.CurrentServerUrl),
+                        cancellationToken);
+                }
 
                 continue;
             }
@@ -34,7 +48,12 @@ public class NetworkConnectedNotificationHandler(
                 if (connection!.IsConnected)
                     continue;
 
-                await connection.Start(notification.PositionIdentifier, cancellationToken);
+                logger.Information(
+                    "Starting connection for {AirportIdentifier} ({Environment})",
+                    airportIdentifier,
+                    notification.Environment);
+
+                await connection.Start(notification.PositionIdentifier, notification.Environment, cancellationToken);
             }
             catch (Exception e)
             {
@@ -42,27 +61,5 @@ public class NetworkConnectedNotificationHandler(
                 throw;
             }
         }
-    }
-
-    async Task AutoConnect(string airportIdentifier, CancellationToken cancellationToken)
-    {
-        var environment = serverConfiguration.Environments.FirstOrDefault();
-        if (string.IsNullOrEmpty(environment))
-        {
-            logger.Warning("Cannot automatically connect {AirportIdentifier}: no environments are configured", airportIdentifier);
-            return;
-        }
-
-        logger.Information(
-            "Automatically connecting {AirportIdentifier} to {ServerUrl} ({Environment})",
-            airportIdentifier,
-            connectionManager.CurrentServerUrl,
-            environment);
-
-        // Creates the connection and starts it, since we're connected to the network.
-        // Errors are reported by the handler.
-        await mediator.Send(
-            new CreateConnectionRequest(airportIdentifier, connectionManager.CurrentServerUrl, environment!),
-            cancellationToken);
     }
 }

@@ -32,7 +32,6 @@ public class MaestroConnectionManager : IMaestroConnectionManager, IAsyncDisposa
     public async Task<IMaestroConnection> CreateConnection(
         string airportIdentifier,
         Uri serverUrl,
-        string environment,
         CancellationToken cancellationToken)
     {
         await _semaphore.WaitAsync(cancellationToken);
@@ -50,7 +49,6 @@ public class MaestroConnectionManager : IMaestroConnectionManager, IAsyncDisposa
                 _serverConfiguration,
                 serverUrl,
                 airportIdentifier,
-                environment,
                 _mediator,
                 _sessionManager,
                 _logger.ForContext<MaestroConnection>());
