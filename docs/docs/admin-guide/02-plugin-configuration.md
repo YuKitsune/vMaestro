@@ -54,6 +54,7 @@ Server:
     - VATSIM
     - SweatBox-1
   TimeoutSeconds: 30
+  AutoConnect: false
   Permissions:
     ChangeTerminalConfiguration: [Flow]
     ChangeLandingRates: [Flow]
@@ -78,6 +79,7 @@ Server:
 | `Uri` | string | Yes | - | SignalR hub endpoint (must end in `/hub`) |
 | `Environments` | array | Yes | `["Default"]` | Available environments for session isolation |
 | `TimeoutSeconds` | integer | No | 30 | Connection timeout |
+| `AutoConnect` | boolean | No | `false` | Automatically connect to the server when connecting to the VATSIM network, using the first environment |
 | `Permissions` | object | Yes | - | Maps actions to permitted roles |
 
 ### Environments

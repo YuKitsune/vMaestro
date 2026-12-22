@@ -34,6 +34,10 @@ Server:
   # Connection timeout in seconds (optional, default: 30)
   TimeoutSeconds: 30
 
+  # Automatically connect to the MAESTRO server when connecting to the VATSIM network
+  # (optional, default: false). The first environment above is used.
+  AutoConnect: false
+
   # Role-based permissions for actions
   # Define which roles can perform each action
   # Available roles: Enroute, Approach, Flow
