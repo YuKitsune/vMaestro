@@ -294,6 +294,8 @@ Environments allow multiple independent sequences for the same airport to run si
 
 Each environment maintains its own sequence state and does not affect other environments.
 
+The environment is determined by the server selected in the vatSys connect window. Controllers on the live VATSIM network share one sequence, and controllers on each SweatBox server share another.
+
 ### Permissions
 
 Administrators can configure which roles are permitted to perform specific actions. See the [Admin Guide](../admin-guide/02-plugin-configuration.md#server-configuration) for permission configuration details.

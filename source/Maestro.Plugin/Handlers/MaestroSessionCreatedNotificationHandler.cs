@@ -75,7 +75,7 @@ public class MaestroSessionCreatedNotificationHandler(
         // Immediately start session if we're connected to VATSIM
         if (Network.IsConnected)
         {
-            await mediator.Publish(new NetworkConnectedNotification(Network.Callsign), cancellationToken);
+            await mediator.Publish(new NetworkConnectedNotification(Network.Callsign, VatsimEnvironment.Current), cancellationToken);
         }
     }
 }

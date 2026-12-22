@@ -24,15 +24,15 @@ Server:
   # SignalR URL of the Maestro server hub
   Uri: https://maestro.example.com/hub
 
-  # Named environments for isolating sessions within this server
-  # Each environment maintains its own independent sequence state (e.g., VATSIM live, training)
-  Environments:
-    - VATSIM
-    - SweatBox-1
-    - SweatBox-2
-
   # Connection timeout in seconds (optional, default: 30)
   TimeoutSeconds: 30
+
+  # Automatically connect to the MAESTRO server when connecting to the VATSIM network
+  # (optional, default: false)
+  AutoConnect: false
+
+  # Note: the environment (VATSIM, SweatBox-1, SweatBox-2, etc.) is derived from the server
+  # selected in the vatSys connect window. Each environment has its own independent sequence.
 
   # Role-based permissions for actions
   # Define which roles can perform each action

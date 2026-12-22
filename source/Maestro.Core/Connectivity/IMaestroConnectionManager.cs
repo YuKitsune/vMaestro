@@ -7,7 +7,6 @@ public interface IMaestroConnectionManager
     Task<IMaestroConnection> CreateConnection(
         string airportIdentifier,
         Uri serverUrl,
-        string environment,
         CancellationToken cancellationToken);
 
     bool TryGetConnection(string airportIdentifier, out IMaestroConnection? connection);

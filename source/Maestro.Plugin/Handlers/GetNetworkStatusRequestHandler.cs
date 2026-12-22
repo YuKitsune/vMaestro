@@ -9,6 +9,6 @@ public class GetNetworkStatusRequestHandler : IRequestHandler<GetNetworkStatusRe
 {
     public Task<GetNetworkStatusResponse> Handle(GetNetworkStatusRequest request, CancellationToken cancellationToken)
     {
-        return Task.FromResult(new GetNetworkStatusResponse(Network.IsConnected, Network.Callsign));
+        return Task.FromResult(new GetNetworkStatusResponse(Network.IsConnected, Network.Callsign, VatsimEnvironment.Current));
     }
 }

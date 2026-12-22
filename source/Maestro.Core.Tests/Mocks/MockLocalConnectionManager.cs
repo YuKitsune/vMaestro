@@ -6,7 +6,7 @@ public class MockLocalConnectionManager : IMaestroConnectionManager
 {
     public Uri CurrentServerUrl { get; } = new("http://localhost");
 
-    public Task<IMaestroConnection> CreateConnection(string airportIdentifier, Uri serverUrl, string environment, CancellationToken cancellationToken)
+    public Task<IMaestroConnection> CreateConnection(string airportIdentifier, Uri serverUrl, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

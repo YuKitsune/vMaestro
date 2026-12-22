@@ -19,7 +19,6 @@ public class CreateConnectionRequestHandler(
             var connection = await connectionManager.CreateConnection(
                 request.AirportIdentifier,
                 request.ServerUrl,
-                request.Environment,
                 cancellationToken);
 
             await mediator.Publish(new ConnectionCreatedNotification(request.AirportIdentifier), cancellationToken);
@@ -28,7 +27,7 @@ public class CreateConnectionRequestHandler(
             var networkStatus = await TryGetNetworkStatusResponse(cancellationToken);
             if (networkStatus is not null && networkStatus.IsConnected)
             {
-                await connection.Start(networkStatus.Position, cancellationToken);
+                await connection.Start(networkStatus.Position, networkStatus.Environment, cancellationToken);
                 logger.Information("Connection for {AirportIdentifier} started", request.AirportIdentifier);
 
                 await mediator.Publish(new ConnectionStartedNotification(request.AirportIdentifier), cancellationToken);

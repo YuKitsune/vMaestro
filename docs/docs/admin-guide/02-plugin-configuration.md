@@ -50,10 +50,8 @@ Configures the connection to the vMaestro server for online operation.
 ```yaml
 Server:
   Uri: https://maestro.example.com/hub
-  Environments:
-    - VATSIM
-    - SweatBox-1
   TimeoutSeconds: 30
+  AutoConnect: false
   Permissions:
     ChangeTerminalConfiguration: [Flow]
     ChangeLandingRates: [Flow]
@@ -76,16 +74,25 @@ Server:
 | Property | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
 | `Uri` | string | Yes | - | SignalR hub endpoint (must end in `/hub`) |
-| `Environments` | array | Yes | `["Default"]` | Available environments for session isolation |
 | `TimeoutSeconds` | integer | No | 30 | Connection timeout |
+| `AutoConnect` | boolean | No | `false` | Automatically connect to the server when connecting to the VATSIM network |
 | `Permissions` | object | Yes | - | Maps actions to permitted roles |
 
 ### Environments
 
-Environments allow multiple independent sequences for the same airport. Use cases include:
+Environments allow multiple independent sequences for the same airport, such as separating live operations from training.
 
-- Separating live operations from training
-- Running concurrent training sessions
+The environment is derived from the server selected in the vatSys connect window:
+
+| vatSys server | Environment |
+|---------------|-------------|
+| Any live VATSIM server | `VATSIM` |
+| SweatBox-1 | `SweatBox-1` |
+| SweatBox-2 | `SweatBox-2` |
+| LocalHost | `LocalHost` |
+| Any other server | The server address |
+
+The `Environments` property is no longer used and is ignored if present.
 
 ### Permissions
 

@@ -9,9 +9,8 @@ public interface IMaestroConnection
     bool IsMaster { get; }
     Role Role { get; }
     IReadOnlyList<PeerInfo> Peers { get; }
-    string Environment { get; }
 
-    Task Start(string callsign, CancellationToken cancellationToken);
+    Task Start(string callsign, string environment, CancellationToken cancellationToken);
     Task Stop(CancellationToken cancellationToken);
 
     Task Invoke<T>(T message, CancellationToken cancellationToken)

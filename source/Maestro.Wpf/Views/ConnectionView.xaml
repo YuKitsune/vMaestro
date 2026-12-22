@@ -83,15 +83,6 @@
                 IsEnabled="{Binding CanChangeServer}"
                 Margin="0,2,0,2" />
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="Server"/>
-            <ComboBox
-                Grid.Row="2"
-                Grid.Column="1"
-                ItemsSource="{Binding Servers}"
-                SelectedValue="{Binding SelectedServer, Mode=TwoWay}"
-                IsEnabled="{Binding CanChangeServer}"
-                Margin="0,2,0,2" />
-
         </Grid>
 
         <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,4,0,0">

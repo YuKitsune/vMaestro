@@ -270,7 +270,7 @@ public class Extension : IExtension
                 if (_mediator is null)
                     return;
 
-                await _mediator.Publish(new NetworkConnectedNotification(Network.Callsign), CancellationToken.None);
+                await _mediator.Publish(new NetworkConnectedNotification(Network.Callsign, VatsimEnvironment.Current), CancellationToken.None);
             });
 
             TryEnqueue(StartWindCheck);

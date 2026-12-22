@@ -16,7 +16,7 @@ public class MockSlaveConnectionManager : IMaestroConnectionManager
 
     public Uri CurrentServerUrl { get; } = new("http://localhost");
 
-    public Task<IMaestroConnection> CreateConnection(string airportIdentifier, Uri serverUrl, string environment, CancellationToken cancellationToken)
+    public Task<IMaestroConnection> CreateConnection(string airportIdentifier, Uri serverUrl, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }
@@ -46,12 +46,11 @@ public class MockSlaveConnection : IMaestroConnection
     public bool IsMaster => false;
     public Role Role => Role.Flow;
     public IReadOnlyList<PeerInfo> Peers => [];
-    public string Environment => "TEST";
 
     public IReadOnlyList<object> InvokedRequests => _invokedRequests;
     public IReadOnlyList<object> InvokedNotifications => _invokedNotifications;
 
-    public Task Start(string callsign, CancellationToken cancellationToken)
+    public Task Start(string callsign, string environment, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }
